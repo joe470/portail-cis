@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi des manœuvres</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--sf:#fff;--tx:#1d1d1f;--mu:#6b6b70;--bd:#dcd8cf;--ac:#b3261e;--A:#2e7d32;--ECA:#9a5b00;--NA:#c62828;--PE:#74747c;--ABS:#546e7a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--sf:#222226;--tx:#ececee;--mu:#a0a0a8;--bd:#38383e;--ac:#d94a3f}}
+:root[data-theme="dark"]{--bg:#17171a;--sf:#222226;--tx:#ececee;--mu:#a0a0a8;--bd:#38383e;--ac:#d94a3f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--sf);border-bottom:1px solid var(--bd);padding:8px 12px}
+h1{font-size:17px;margin:0;display:flex;justify-content:space-between;gap:8px}h1 small{color:var(--mu);font-weight:400;font-size:12px}
+#nav{display:flex;gap:6px;overflow-x:auto;margin-top:6px}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 9px;max-width:100%}
+button{cursor:pointer;white-space:nowrap}button.on,button.pr{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:12px;max-width:1250px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.c,.box{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px}.cards .c{margin:0}
+.c b{display:block;font-size:26px}.c span,.mu{color:var(--mu);font-size:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 10px}
+h2{font-size:15px;margin:0 0 8px}.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left}th{color:var(--mu);font-weight:600;white-space:nowrap}
+td.s{text-align:center;color:#fff;font-weight:600;font-size:11px;min-width:36px}
+.su td:first-child,.su th:first-child{position:sticky;left:0;background:var(--sf);white-space:nowrap}.su tr{cursor:pointer}
+.A{background:var(--A)}.ECA{background:var(--ECA)}.NA{background:var(--NA)}.PE{background:var(--PE)}.ABS{background:var(--ABS)}.OK{background:var(--A)}.Bad{background:var(--NA)}
+.b{display:inline-block;border-radius:5px;padding:1px 7px;color:#fff;font-size:11px;font-weight:600;white-space:nowrap}
+.bar{background:var(--bd);border-radius:5px;height:10px;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.row .bar{flex:1}.row span:first-child{min-width:64px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.f label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:2px}
+.mo{display:flex;gap:3px;align-items:flex-end;height:100px}.mo div{flex:1;text-align:center;font-size:10px}.mo i{display:block;background:var(--ac);border-radius:3px 3px 0 0;min-height:1px}
+.chip{margin:2px}.bar2{max-height:280px;overflow:auto}
+#ms{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:8px 14px;border-radius:20px;display:none;z-index:20}
+textarea{width:100%}
+@media print{header,.np,body::before,#ms{display:none!important}body{background:#fff;color:#000}.box,.c{border-color:#999}}
+</style></head><body>
+<header><h1><span>🚒 Suivi des manœuvres <small id="sub"></small></span><span><small id="sy" class="mu"></small> <button onclick="th()" title="Thème">◐</button></span></h1><nav id="nav"></nav></header>
+<main id="v"></main><div id="ms"></div>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),L=(a,f)=>a.map(f).join(""),KEY="suivi_manoeuvres_v1",today=()=>new Date().toISOString().slice(0,10),fd=d=>d?d.split("-").reverse().join("/"):"",sp=s=>s.trim().split("\n").map(l=>l.split("|"));
+const seed=()=>({p:{centre:"CSPK",annee:2026,stage:"FMA",resp:"OYE Willy",seuil:2,jours:60},
+ag:sp(`2°C|BARTHELEMY|George
+SGT|BERNIERE|Carl
+SAP|BIENFAIT|Gianny
+CPL|CANEHMEZ|Yorick
+SCH|CIWE|Julia
+SGT|GUIRMIN|Aline
+SGT|GOROPOUI|Abraham
+2°C|GOROPOUI|Ismael
+CPL|GROAIU|Olivia
+2°C|HENEKE|Joël
+SGT|KARE|Kenzo
+SGT|LOQUET|Charles
+SGT|MEDARD|Kendji
+MJR|OYE|Willy
+2°C|PALAOU|JM
+CPL|PETHIGOU|Célina
+CPL|POADJA|Eddy
+CCH|POARACAGU|Auguste
+SCH|RAMPARANY|Laurent
+SGT|REUILLARD|Edna
+SAP|ROY|Jérémy
+2°C|SARIDJO|David
+SAP|TCHOEAOUA|Cyril
+2°C|TRUTRUNE|Loana
+SGT|TUTAGATA|Alosio
+1°C|TYDADA|Steeve
+SAP|UMAKO|Cédrick
+CPL|VOUDJIO|Etienne`),
+fi:sp(`I.1|INC|ETB 1|Établissement de la LDT
+I.1.1|INC|ETB 1|Établissement de la LDT par l’extérieur au moyen de la commande
+I.1.2|INC|ETB 1|Établissement de la LDT par l’extérieur au moyen de l’échelle à coulisse
+I.2|INC|ETB 2|Établissement d’une division d’alimentation ou d’attaque
+I.2.1|INC|ETB 2|Établissement d’une division au moyen du dévidoir mobile
+I.3|INC|ETB 3|Établissement d’une ligne d’attaque, tuyaux roulés en couronne
+I.3.1|INC|ETB 3|Établissement d’une ligne d’attaque, tuyaux roulés en écheveaux
+I.3.3|INC|ETB 3|Établissement d’une ligne d’attaque par l’extérieur au moyen de la commande
+I.3.4|INC|ETB 3|Établissement d’une ligne d’attaque par l’extérieur au moyen de l’échelle à coulisse
+I.3.5|INC|ETB 3|Établissement d’une ligne d’attaque au moyen du dévidoir mobile
+I.4|INC|ETB 4|Alimentation de l’engin au moyen du dévidoir mobile
+I.5|INC|ETB 5|Établissement d’une lance à mousse
+F1|FDF|F1|Établissement de la LDT
+F2|FDF|F2|Lance 500 depuis une prise d’eau jusqu’à 120 m, au moyen du dévidoir auxiliaire de 45
+F2.1|FDF|F2|Lance 500 depuis une prise d’eau jusqu’à 120 m, avec tuyaux roulés sur eux-mêmes ou en écheveaux
+F3|FDF|F3|Transformation d’une lance 500 en 2 lances 150 sans prolongement, avec claie de portage de 22
+F3.1|FDF|F3|Transformation d’une lance 500 en 2 lances 150 sans prolongement, sans claie de portage de 22
+F4|FDF|F4|Prolongement d’une lance 500 avec claie de portage de 45
+F4.1|FDF|F4|Prolongement d’une lance 500 sans claie de portage de 45
+F5|FDF|F5|Transformation d’une lance 500 en 2 lances 150 après prolongement, avec claie de portage de 22
+F6|FDF|F6|Établissement d’une lance 1000 (plus d’actualité)
+L1|LSPCC|L1|Sauvetage ou mise en sécurité d’une personne par l’extérieur
+L1.1|LSPCC|L1|Point fixe constitué d’un sauveteur
+L2|LSPCC|L2|Reconnaissance d’appartement et/ou ouverture de porte
+L2.1|LSPCC|L2|Point fixe constitué d’un sauveteur
+L3|LSPCC|L3|Sauvetage dans les puits, fosses ou en excavations
+L4|LSPCC|L4|Protection contre les chutes
+L5|LSPCC|L5|Relevage et transport d’une victime au moyen du harnais
+L5.1|LSPCC|L5|Relevage et transport d’une victime inconsciente au moyen du harnais`),
+dm:{INC:"Incendie",FDF:"Feux de forêt (engin isolé)",LSPCC:"Lot de sauvetage et de protection contre les chutes"},
+se:"MSPC,MSP1,MSP2,MSP3,MSP4,MSP5,MSP6".split(","),ins:["OYE Willy","POADJA Eddy","RAMPARANY Laurent","GUIRMIN Aline"],
+mo:"CCR,CCFM,CCFL 1,CCFL 3,VSAN,FSR,VLTT Merlin,BRS,Remorque SR".split(","),gr:"SAP,2°C,1°C,CPL,CCH,SGT,SCH,ADJ,MJR,LNT,CNE".split(","),cm:{},
+j:[{d:"2026-11-25",s:"MSPC",c:"I.1",a:"BARTHELEMY George",h:"BAT",p:"E",i:"POADJA Eddy",r:"ECA",o:""}],
+t:{c:"I.1",d:"2026-11-25",s:"MSPC",i:"POADJA Eddy",cm:"",p1ca:"LOQUET Charles",p1bat_ce:"RAMPARANY Laurent",p1bat_e:"SARIDJO David",p1bat_cond:"TRUTRUNE Loana",ev:[{},{},{},{},{},{}]}});
+let S;try{S={...seed(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()},msg=t=>{const e=$("#ms");e.textContent=t;e.style.display="block";clearTimeout(msg.t);msg.t=setTimeout(()=>e.style.display="none",2600)};
+const ids=()=>S.ag.map(a=>a[1]+" "+a[2]),doms=()=>Object.keys(S.dm);
+const ctrl=(r,i)=>!r.d||!r.s||!r.c||!r.a||!r.r?"Incomplet":!S.fi.some(f=>f[0]==r.c)?"Fiche inconnue":!ids().includes(r.a)?"Agent inconnu":+r.d.slice(0,4)!=+S.p.annee?"Hors année":S.j.slice(0,i).some(x=>x.d==r.d&&x.c==r.c&&x.a==r.a)?"Doublon":"OK";
+const ok=()=>S.j.filter((r,i)=>ctrl(r,i)=="OK");
+const st=(a,c,O)=>{const x=O.filter(r=>r.a==a&&r.c==c);return x.filter(r=>r.r=="A").length>=S.p.seuil?"A":x.some(r=>r.r=="A"||r.r=="ECA")?"ECA":x.some(r=>r.r=="NA")?"NA":"PE"};
+const mx=O=>S.ag.map(g=>{const a=g[1]+" "+g[2],s=S.fi.map(f=>st(a,f[0],O)),d={},l=O.filter(r=>r.a==a).map(r=>r.d).sort().pop()||"";doms().forEach(x=>{const z=s.filter((_,i)=>S.fi[i][1]==x);d[x]=!z.length?"":z.every(y=>y=="A")?"APTE":z.every(y=>y=="PE")?"À DÉMARRER":"EN COURS"});return{a,g:g[0],s,d,l,p:s.filter(x=>x=="A").length/(s.length||1),r:!l||(Date.now()-new Date(l))/864e5>S.p.jours}});
+const cl=s=>({APTE:"A","EN COURS":"ECA","À DÉMARRER":"PE"}[s]||s),b=s=>s?`<span class="b ${cl(s)}">${s}</span>`:"",bar=(p,c="A")=>`<div class="bar"><i class="${c}" style="width:${Math.round(p*100)}%"></i></div>`;
+const op=(l,v,ph)=>(ph!=null?`<option value="">${ph}</option>`:"")+L(l,x=>`<option${x==v?" selected":""}>${E(x)}</option>`),opf=v=>`<option value="">—</option>`+L(S.fi,f=>`<option value="${E(f[0])}"${f[0]==v?" selected":""}>${E(f[0])} · ${E(f[3].slice(0,50))}</option>`);
+let V="db",LA="",SF={q:"",d:""},JF={q:"",s:""},FE=-1,CF="",JG=0,GR={};
+const T={db:"Tableau de bord",jo:"Journal",su:"Suivi",li:"Livret",tr:"Trame",rg:"Réglages",ai:"Aide"};
+const go=v=>{V=v;R();scrollTo(0,0)},OL=i=>{LA=ids()[i];go("li")},th=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme=="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=d?"light":"dark"};
+function R(){$("#nav").innerHTML=L(Object.entries(T),([k,t])=>`<button class="${k==V?"on":""}" onclick="go('${k}')">${t}</button>`);$("#sub").textContent=S.p.centre+" · "+S.p.stage+" · "+S.p.annee;$("#v").innerHTML=({db,jo,su,li,tr,rg,ai})[V]();if(V=="jo")jt();if(V=="su")sv()}
+function db(){const O=ok(),M=mx(O),nf=S.fi.length,nA=M.reduce((t,m)=>t+m.s.filter(x=>x=="A").length,0),rl=M.filter(m=>m.r),D=doms(),
+ ap=M.filter(m=>D.length&&D.every(x=>m.d[x]=="APTE")).length,bad=S.j.filter((r,i)=>ctrl(r,i)!="OK").length,
+ cards=[[M.length,"Effectif suivi"],[O.filter(r=>r.r!="ABS").length,"Évaluations réalisées"],[Math.round(100*nA/(M.length*nf||1))+" %","Fiches validées"],[ap,"Agents aptes (tous domaines)"],[rl.length,"Agents à relancer"],[bad,"Lignes à vérifier"]],
+ mo=[...Array(12)].map((_,m)=>O.filter(r=>r.r!="ABS"&&+r.d.slice(0,4)==+S.p.annee&&+r.d.slice(5,7)==m+1).length),mm=Math.max(1,...mo),
+ fr=S.fi.map((f,i)=>{const e=O.filter(r=>r.c==f[0]&&r.r!="ABS");return{c:f[0],p:M.filter(m=>m.s[i]=="A").length/(M.length||1),n:e.length,na:e.filter(r=>r.r=="NA").length}}).sort((x,y)=>x.p-y.p),
+ ev={};O.forEach(r=>{if(r.i)ev[r.i]=(ev[r.i]||0)+1});const em=Math.max(1,...Object.values(ev));
+ return`<p class='np'><button class='pr' onclick='rap()'>⬇ Télécharger le rapport du jour</button> <span class='mu'>fichier à envoyer à la hiérarchie, lisible partout</span></p><div class="cards">${L(cards,c=>`<div class="c"><b>${c[0]}</b><span>${c[1]}</span></div>`)}</div>
+<div class="g"><div class="box"><h2>Aptitude par domaine</h2>${L(D,x=>{const a=M.filter(m=>m.d[x]=="APTE").length,e=M.filter(m=>m.d[x]=="EN COURS").length,n=M.length||1;return`<div class="row"><span>${x}</span><div class="bar"><i class="A" style="width:${100*a/n}%"></i><i class="ECA" style="width:${100*e/n}%"></i></div><span class="mu">${a} aptes · ${e} en cours</span></div>`})}</div>
+<div class="box"><h2>Activité mensuelle ${S.p.annee}</h2><div class="mo">${L(mo,(n,i)=>`<div><i style="height:${70*n/mm}px"></i><span>${n}</span><br><span class="mu">${"JFMAMJJASOND"[i]}</span></div>`)}</div></div>
+<div class="box"><h2>Charge des évaluateurs</h2>${Object.entries(ev).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<div class="row"><span style="min-width:120px">${E(k)}</span>${bar(v/em,"ECA")}<span>${v}</span></div>`).join("")||'<p class="mu">Aucune évaluation.</p>'}</div>
+<div class="box"><h2>Fiches : les plus en retard d’abord</h2><div class="bar2">${L(fr,f=>`<div class="row"><span>${f.c}</span>${bar(f.p)}<span class="mu">${Math.round(100*f.p)} % · ${f.na} NA/${f.n}</span></div>`)}</div></div></div>
+<div class="box"><h2>Agents à relancer (aucune manœuvre depuis plus de ${S.p.jours} jours)</h2>${L(rl,m=>`<button class="chip" onclick="OL(${ids().indexOf(m.a)})">${E(m.a)}</button>`)||'<p class="mu">Personne à relancer.</p>'}</div>`+db2(O,M)}
+function jf(){const r=FE>=0?S.j[FE]:{d:today(),s:"",c:"",a:"",h:"",p:"",i:"",r:"",o:""};return`<div class="box np"><h2>${FE>=0?"Modifier la ligne":"Nouvelle évaluation"}</h2><div class="f">
+<label>Date<input type="date" id="jd" value="${r.d}"></label><label>Séance<select id="js">${op(S.se,r.s,"—")}</select></label><label>Fiche<select id="jc">${opf(r.c)}</select></label>
+<label>Agent évalué<select id="ja">${op(ids(),r.a,"—")}</select></label><label>Équipe<select id="jh">${op(["BAT","BAL"],r.h,"—")}</select></label><label>Poste tenu<select id="jp">${op(["CA","CE","E","COND"],r.p,"—")}</select></label>
+<label>Évalué par<select id="ji">${op(S.ins,r.i,"—")}</select></label><label>Résultat<select id="jr">${op(["A","ECA","NA","ABS"],r.r,"—")}</select></label><label>Observation<input id="jo" value="${E(r.o)}"></label></div>
+<p><button class="pr" onclick="jadd()">${FE>=0?"Enregistrer":"Ajouter au journal"}</button> ${FE>=0?'<button onclick="FE=-1;R()">Annuler</button>':""}</p></div>`}
+function jo(){return`<p class='np'><button class='${JG?'':'on'}' onclick='JG=0;R()'>Saisie simple</button> <button class='${JG?'on':''}' onclick='JG=1;R()'>Saisie groupée</button></p>`+(JG?jg():jf())+`<div class="box"><div class="f np"><input placeholder="Rechercher (agent, fiche, évaluateur…)" value="${E(JF.q)}" oninput="JF.q=this.value;jt()"><select onchange="JF.s=this.value;jt()"><option value="">Tous les contrôles</option><option value="!"${JF.s=="!"?" selected":""}>À vérifier seulement</option></select></div><div class="w" id="jt"></div></div>`}
+function jadd(){const g=i=>$("#"+i).value,r={d:g("jd"),s:g("js"),c:g("jc"),a:g("ja"),h:g("jh"),p:g("jp"),i:g("ji"),r:g("jr"),o:g("jo")};let i=FE;if(FE>=0)S.j[FE]=r;else{S.j.push(r);i=S.j.length-1}FE=-1;save();const c=ctrl(r,i);R();msg(c=="OK"?"Ligne enregistrée ✓":"Ligne enregistrée, à vérifier : "+c)}
+function jt(){const q=JF.q.toLowerCase(),rows=S.j.map((r,i)=>[r,i,ctrl(r,i)]).filter(([r,i,c])=>(!JF.s||c!="OK")&&(!q||[r.a,r.c,r.s,r.i,r.o].join(" ").toLowerCase().includes(q))).reverse();
+$("#jt").innerHTML=rows.length?`<table><tr><th>Date</th><th>Séance</th><th>Fiche</th><th>Agent</th><th>Équipe</th><th>Poste</th><th>Évalué par</th><th>Rés.</th><th>Contrôle</th><th>Obs.</th><th class="np"></th></tr>${L(rows,([r,i,c])=>`<tr><td>${fd(r.d)}</td><td>${r.s}</td><td>${E(r.c)}</td><td>${E(r.a)}</td><td>${r.h}</td><td>${r.p}</td><td>${E(r.i)}</td><td>${b(r.r)}</td><td><span class="b ${c=="OK"?"OK":"Bad"}">${c}</span></td><td>${E(r.o)}</td><td class="np"><button onclick="FE=${i};R();scrollTo(0,0)">✎</button> <button onclick="S.j.splice(${i},1);save();R()">✕</button></td></tr>`)}</table>`:'<p class="mu">Aucune ligne.</p>'}
+function su(){return`<div class="box"><div class="f np"><input placeholder="Rechercher un agent" value="${E(SF.q)}" oninput="SF.q=this.value;sv()"><select onchange="SF.d=this.value;sv()">${op(doms(),SF.d,"Toutes les fiches")}</select></div><p class="mu">Une fiche est « A » après ${S.p.seuil} réussite(s) ; « ECA » si évaluée mais pas encore validée ; « NA » si échecs seulement ; « PE » si pas encore évaluée. Toucher un agent ouvre son livret.</p><div class="w" id="sv"></div></div>`}
+function sv(){const O=ok(),M=mx(O),q=SF.q.toLowerCase(),cols=S.fi.map((f,i)=>i).filter(i=>!SF.d||S.fi[i][1]==SF.d);
+$("#sv").innerHTML=`<table class="su"><tr><th>Agent</th>${L(doms(),x=>`<th>${x}</th>`)}<th>Prog.</th><th>Dernière</th><th>Relance</th>${L(cols,i=>`<th title="${E(S.fi[i][3])}">${E(S.fi[i][0])}</th>`)}</tr>${L(M,(m,k)=>m.a.toLowerCase().includes(q)?`<tr onclick="OL(${k})"><td>${E(m.a)} <span class="mu">${m.g}</span></td>${L(doms(),x=>`<td>${b(m.d[x])}</td>`)}<td>${Math.round(100*m.p)} %</td><td>${fd(m.l)}</td><td>${m.r?'<span class="b Bad">OUI</span>':"non"}</td>${L(cols,i=>`<td class="s ${m.s[i]}">${m.s[i]}</td>`)}</tr>`:"")}</table>`}
+function li(){const O=ok(),M=mx(O),m=M.find(m=>m.a==LA)||M[0];if(!m)return"<p>Aucun agent.</p>";LA=m.a;
+const cell=(c,s)=>{const x=O.filter(r=>r.a==LA&&r.c==c&&r.s==s);return x.some(r=>r.r=="A")?"A":x.some(r=>r.r=="ECA")?"ECA":x.some(r=>r.r=="NA")?"NA":x.length?"ABS":"PE"};
+return`<div class="box np"><div class="f"><label>Agent<select onchange="LA=this.value;R()">${op(ids(),LA)}</select></label></div><p><button class="pr" onclick="try{print()}catch(e){}">Imprimer le livret</button></p></div>
+<div class="box"><h2>Livret individuel de suivi de formation</h2><p><b>${E(m.a)}</b> · ${m.g} · ${E(S.p.centre)} · ${S.p.annee} / ${E(S.p.stage)} · Responsable : ${E(S.p.resp)}</p>
+<p>${L(doms(),x=>`${x} ${b(m.d[x])} `)}</p><p class="mu">Progression globale : ${Math.round(100*m.p)} % · Dernière manœuvre : ${m.l?fd(m.l):"aucune"} · Règle : ${S.p.seuil} réussite(s) « A » par fiche</p>
+<div class="w"><table><tr><th>Dom.</th><th>Fiche</th>${L(S.se,s=>`<th>${s}</th>`)}<th>Statut</th><th>Nb A</th></tr>${L(S.fi,(f,i)=>`<tr><td>${f[1]}</td><td><b>${E(f[0])}</b> <span class="mu">${E(f[3])}</span></td>${L(S.se,s=>{const c=cell(f[0],s);return`<td class="s ${c}">${c}</td>`})}<td>${b(m.s[i])}</td><td>${O.filter(r=>r.a==LA&&r.c==f[0]&&r.r=="A").length}</td></tr>`)}</table></div>
+<p class="mu">A = acquise · ECA = en cours d’acquisition · NA = non acquise · ABS = absent · PE = pas encore évaluée</p>
+<h2>Commentaire du responsable</h2><textarea rows="3" onchange="S.cm[LA]=this.value;save()">${E(S.cm[LA]||"")}</textarea>
+<p style="margin-top:30px;display:flex;justify-content:space-between"><span>Signature du responsable de formation</span><span>Signature de l’agent</span></p><p class="mu">Édité le ${fd(today())} · ${E(S.p.centre)}</p></div>`}
+const PK=[["ca","CA · Chef d’agrès"],["bat_ce","BAT · CE"],["bat_e","BAT · E"],["bat_cond","BAT · COND"],["bal_ce","BAL · CE"],["bal_e","BAL · E"]];
+const ts=(k,v)=>{S.t[k]=v;save();if(k.startsWith("p1")||k=="c"||k=="dbt"||k=="fin")R()},te=(i,k,v)=>{S.t.ev[i][k]=v;save()};
+function tr(){const t=S.t,ag=ids(),f=S.fi.find(f=>f[0]==t.c),ph=(n,ti)=>`<div class="box"><h2>${ti}</h2><div class="f">${L(PK,([k,l])=>`<label>${l}<select onchange="ts('p${n}${k}',this.value)">${op(ag,t["p"+n+k]??t["p1"+k],"—")}</select></label>`)}</div></div>`,
+mn=h=>h?+h.slice(0,2)*60+ +h.slice(3):0,du=t.dbt&&t.fin?mn(t.fin)-mn(t.dbt):null;
+return`<div class="box"><h2>Trame de manœuvre</h2><div class="f"><label>Fiche<select onchange="ts('c',this.value)">${opf(t.c)}</select></label><label>Date<input type="date" value="${t.d||""}" onchange="ts('d',this.value)"></label><label>Séance<select onchange="ts('s',this.value)">${op(S.se,t.s,"—")}</select></label><label>Évaluateur<select onchange="ts('i',this.value)">${op(S.ins,t.i,"—")}</select></label><label>Chef de manœuvre<select onchange="ts('cm',this.value)">${op(ag,t.cm,"—")}</select></label></div>
+<p>${f?`<b>${E(f[3])}</b> <span class="mu">${f[1]} · ${E(f[2])} · ${E(S.p.centre)}</span>`:""}</p><button class="np" onclick="try{print()}catch(e){}">Imprimer (A4)</button></div>
+${ph(1,"1) Phase théorique · désignation des postes")}${ph(2,"2) Phase de reformulation (reprend la phase 1, modifiable)")}
+<div class="box"><h2>3) Phase d’application</h2><div class="f"><label>Début<input type="time" value="${t.dbt||""}" onchange="ts('dbt',this.value)"></label><label>Fin<input type="time" value="${t.fin||""}" onchange="ts('fin',this.value)"></label><label>Durée<input readonly value="${du!=null&&du>=0?Math.floor(du/60)+" h "+String(du%60).padStart(2,"0"):""}"></label>
+<label>Moyens engagés<input list="mol" value="${E(t.moy||"")}" onchange="ts('moy',this.value)"><datalist id="mol">${L(S.mo,x=>`<option>${E(x)}</option>`)}</datalist></label></div>
+<label class="mu">Sécurité (EPI, ARI, périmètre)<input style="width:100%" value="${E(t.sec||"")}" onchange="ts('sec',this.value)"></label><label class="mu">Consignes données<input style="width:100%" value="${E(t.cons||"")}" onchange="ts('cons',this.value)"></label></div>
+${ph(4,"4) Phase de débriefing (reprend la phase 1, modifiable)")}
+<div class="box"><h2>Enseignements du débriefing</h2><label class="mu">Points forts<textarea rows="2" onchange="ts('pf',this.value)">${E(t.pf||"")}</textarea></label><label class="mu">Axes de progrès<textarea rows="2" onchange="ts('ap',this.value)">${E(t.ap||"")}</textarea></label></div>
+<div class="box"><h2>Évaluation individuelle</h2><p class="np"><button onclick="tp()">Pré-remplir depuis les postes</button></p>${L(t.ev,(e,i)=>`<div class="f" style="margin-bottom:6px"><select onchange="te(${i},'a',this.value)">${op(ag,e.a,"Agent")}</select><select onchange="te(${i},'p',this.value)">${op(["CA","CE","E","COND"],e.p,"Poste")}</select><select onchange="te(${i},'r',this.value)">${op(["A","ECA","NA","ABS"],e.r,"Résultat")}</select><input placeholder="Observation" value="${E(e.o||"")}" onchange="te(${i},'o',this.value)"></div>`)}
+<p class="np"><button class="pr" onclick="tv()">Verser au journal</button></p></div>`}
+function tp(){const t=S.t,m={ca:"CA",bat_ce:"CE",bat_e:"E",bat_cond:"COND",bal_ce:"CE",bal_e:"E"};t.ev=PK.map(([k])=>({a:t["p1"+k]||"",p:m[k],r:"",o:""}));save();R()}
+function tv(){const t=S.t;let n=0;t.ev.forEach(e=>{if(e.a&&e.r){S.j.push({d:t.d,s:t.s,c:t.c,a:e.a,h:"",p:e.p||"",i:t.i,r:e.r,o:e.o||""});n++}});save();msg(n+" ligne(s) versée(s) au journal");if(n)t.ev=t.ev.map(()=>({}))}
+const sp2=(k,v)=>{S.p[k]=["annee","seuil","jours"].includes(k)?+v||0:v;save();R()},sl=(k,v)=>{S[k]=v.split(",").map(x=>x.trim()).filter(Boolean);save();R()};
+function rg(){const p=S.p;return`<div class="box"><h2>Paramètres</h2><div class="f">${L([["centre","Centre"],["annee","Année"],["stage","Type de stage"],["resp","Responsable pédagogique"],["seuil","Réussites « A » pour valider une fiche"],["jours","Jours sans manœuvre avant relance"]],([k,l])=>`<label>${l}<input value="${E(p[k])}" onchange="sp2('${k}',this.value)"></label>`)}</div></div>
+<div class="box"><h2>Listes (séparées par des virgules)</h2>${L([["se","Séances"],["ins","Équipe pédagogique (évaluateurs)"],["mo","Moyens"],["gr","Grades"]],([k,l])=>`<label class="mu">${l}<textarea rows="2" onchange="sl('${k}',this.value)">${E(S[k].join(", "))}</textarea></label>`)}</div>
+<div class="box"><h2>Effectif (${S.ag.length})</h2><div class="f np"><select id="ng">${op(S.gr)}</select><input id="nn" placeholder="NOM"><input id="np" placeholder="Prénom"><button class="pr" onclick="if($('#nn').value){S.ag.push([$('#ng').value,$('#nn').value.toUpperCase(),$('#np').value]);save();R()}">Ajouter</button></div><div class="w bar2"><table>${L(S.ag,(a,i)=>`<tr><td>${a[0]}</td><td>${E(a[1])} ${E(a[2])}</td><td><button onclick="S.ag.splice(${i},1);save();R()">✕</button></td></tr>`)}</table></div></div>
+<div class="box"><h2>Référentiel des fiches (${S.fi.length})</h2><div class="f np"><input id="fc" placeholder="Code (unique)"><input id="fo" placeholder="Domaine (ex. INC)"><input id="fg" placeholder="Groupe"><input id="ft" placeholder="Intitulé"><button class="pr" onclick="fadd()">Ajouter</button></div><div class="w bar2"><table>${L(S.fi,(f,i)=>`<tr><td>${E(f[0])}</td><td>${f[1]}</td><td>${E(f[3])}</td><td><button onclick="S.fi.splice(${i},1);save();R()">✕</button></td></tr>`)}</table></div></div>
+<div class="box"><h2>Sauvegarde</h2><p class="mu">Les données se synchronisent entre appareils et restent en copie locale. La sauvegarde ci-dessous sert d’archive.</p><p><button onclick="bk()">Sauvegarde JSON</button> <button onclick="csv()">Journal en CSV</button> <button onclick="try{navigator.clipboard.writeText($('#bk').value);msg('Copié')}catch(e){$('#bk').select()}">Copier</button> <button onclick="rs()">Restaurer le texte collé</button> <button onclick="if(CF){S=seed();CF='';save();R()}else{CF=1;msg('Toucher encore pour tout réinitialiser')}">Réinitialiser</button></p><textarea id="bk" rows="6"></textarea></div>`}
+function ai(){return`<div class="box"><h2>Principe : on saisit une seule fois (Journal), tout le reste se calcule</h2>${L([["Réglages","Une fois en début d’année : centre, année, effectif, fiches, règle de validation."],["Trame","Avant la séance : choisir la fiche, désigner les postes. Imprimable. Noter les résultats pendant le débriefing, puis « Verser au journal »."],["Journal","Après la séance : une ligne par agent évalué (date, séance, fiche, agent, poste, évaluateur, résultat). Seules les lignes au contrôle « OK » comptent."],["Suivi","Vue d’ensemble automatique : A / ECA / NA / PE pour chaque agent et chaque fiche, aptitude par domaine, relances."],["Livret","Choisir un agent : son livret individuel se remplit seul, prêt à imprimer et à signer."],["Tableau de bord","Pour le commandement : aptes par domaine, fiches en retard, activité mensuelle, charge des évaluateurs."]],([a,b])=>`<p><b>${a}</b> · ${b}</p>`)}</div>
+<div class="box"><h2>Codes et couleurs</h2><p>${b("A")} Acquise (validée quand le seuil de réussites est atteint)</p><p>${b("ECA")} En cours d’acquisition</p><p>${b("NA")} Non acquise (échecs seulement)</p><p>${b("PE")} Pas encore évaluée</p><p>${b("ABS")} Absent le jour de la séance (ne compte ni pour ni contre)</p></div>
+<div class="box"><h2>À savoir</h2><p>• Exemple de ligne : 12/03/2026 · MSP1 · I.1 · agent · poste CE · évalué par OYE Willy · A.</p><p>• Secourisme (MSP) : à ajouter comme un domaine de plus (Réglages > Référentiel, avec un nouveau code de domaine).</p><p>• Sauvegarde : copier la sauvegarde JSON en fin de séance ; une seule personne saisit le journal à la fois.</p><p>• Les données se synchronisent entre les appareils des personnes autorisées (indicateur en haut à droite) et restent aussi en copie locale. Aucune limite de lignes, d’agents ou de fiches.</p></div>`}
+function jg(){const g=GR,O=ok();g.d=g.d||today();g.v=g.v||{};return`<div class='box np'><h2>Saisie groupée : une fiche, plusieurs agents</h2><div class='f'><label>Date<input type='date' value='${g.d}' onchange='GR.d=this.value'></label><label>Séance<select onchange='GR.s=this.value'>${op(S.se,g.s,'—')}</select></label><label>Fiche<select onchange='GR.c=this.value;R()'>${opf(g.c)}</select></label><label>Évalué par<select onchange='GR.i=this.value'>${op(S.ins,g.i,'—')}</select></label></div><div class='w'><table><tr><th>Agent</th><th>Statut actuel</th><th>Poste</th><th>Résultat</th></tr>${L(S.ag,(a,k)=>{const n=a[1]+' '+a[2],v=g.v[k]||{};return`<tr><td>${E(n)}</td><td>${g.c?b(st(n,g.c,O)):''}</td><td><select onchange='gv(${k},"p",this.value)'>${op(['CA','CE','E','COND'],v.p,'—')}</select></td><td><select onchange='gv(${k},"r",this.value)'>${op(['A','ECA','NA','ABS'],v.r,'—')}</select></td></tr>`})}</table></div><p><button class='pr' onclick='gsave()'>Enregistrer le lot</button> <button onclick='GR.v={};R()'>Effacer la saisie</button></p></div>`}
+const gv=(k,f,v)=>{(GR.v[k]=GR.v[k]||{})[f]=v};
+function gsave(){const g=GR;if(!g.c||!g.s||!g.d)return msg('Choisir date, séance et fiche');let n=0;S.ag.forEach((a,k)=>{const v=(g.v||{})[k];if(v&&v.r){S.j.push({d:g.d,s:g.s,c:g.c,a:a[1]+' '+a[2],h:'',p:v.p||'',i:g.i||'',r:v.r,o:''});n++}});g.v={};save();R();msg(n+' ligne(s) ajoutée(s)')}
+function db2(O,M){const nR=O.length||1,N=O.filter(r=>r.r!='ABS'),cnt=x=>O.filter(r=>r.r==x).length,gs=[...new Set(M.map(m=>m.g))],tot=M.length*S.fi.length,done=M.reduce((t,m)=>t+m.s.filter(x=>x=='A').length,0),need=S.ag.reduce((t,g)=>t+S.fi.reduce((u,f)=>u+Math.max(0,S.p.seuil-O.filter(r=>r.a==g[1]+' '+g[2]&&r.c==f[0]&&r.r=='A').length),0),0),aD=O.filter(r=>r.r=='A').map(r=>r.d).sort(),mt=aD.length?Math.max(1,(Date.now()-new Date(aD[0]))/2592e6):1,rate=aD.length/mt,so=[...M].sort((x,y)=>x.p-y.p);return`<div class='g'><div class='box'><h2>Répartition des résultats</h2>${L(['A','ECA','NA','ABS'],x=>`<div class='row'><span>${b(x)}</span>${bar(cnt(x)/nR,x)}<span class='mu'>${cnt(x)} · ${Math.round(100*cnt(x)/nR)} %</span></div>`)}</div><div class='box'><h2>Taux de réussite par séance</h2>${L(S.se,s=>{const e=N.filter(r=>r.s==s),a=e.filter(r=>r.r=='A').length;return`<div class='row'><span>${s}</span>${bar(e.length?a/e.length:0)}<span class='mu'>${a}/${e.length}</span></div>`})}</div><div class='box'><h2>Progression moyenne par grade</h2>${L(gs,g=>{const z=M.filter(m=>m.g==g),p=z.reduce((t,m)=>t+m.p,0)/z.length;return`<div class='row'><span>${g} (${z.length})</span>${bar(p)}<span class='mu'>${Math.round(100*p)} %</span></div>`})}</div><div class='box'><h2>Prévision</h2><p>${tot-done} fiche(s) à valider sur ${tot} · ${need} réussite(s) « A » à obtenir.</p><p class='mu'>${rate>0&&need?'Au rythme actuel ('+rate.toFixed(1)+' « A » par mois) : environ '+Math.ceil(need/rate)+' mois.':'Pas assez de données pour estimer le rythme.'}</p><h2 style='margin-top:10px'>Agents les plus en retard</h2>${L(so.slice(0,5),m=>`<div class='row'><span style='min-width:140px'>${E(m.a)}</span>${bar(m.p)}<span class='mu'>${Math.round(100*m.p)} %</span></div>`)}</div></div>`}
+async function rap(){const O=ok(),M=mx(O),D=doms(),d=today(),nA=M.reduce((t,m)=>t+m.s.filter(x=>x=='A').length,0),ap=M.filter(m=>D.length&&D.every(x=>m.d[x]=='APTE')).length,rl=M.filter(m=>m.r),rc=O.filter(r=>(Date.now()-new Date(r.d))/864e5<=7).sort((x,y)=>y.d<x.d?-1:1);
+const h=`<!doctype html><html lang='fr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Suivi des manœuvres ${d}</title><style>body{font:14px system-ui,Arial;margin:16px;color:#111}h1{font-size:20px}h2{font-size:15px;margin:18px 0 6px}table{border-collapse:collapse;font-size:12px}td,th{border:1px solid #ccc;padding:3px 6px;text-align:left}.s{color:#fff;text-align:center;font-weight:600}.A{background:#2e7d32}.ECA{background:#9a5b00}.NA{background:#c62828}.PE{background:#74747c}.ABS{background:#546e7a}.w{overflow-x:auto}</style></head><body><h1>Suivi des manœuvres · ${E(S.p.centre)} · ${E(S.p.stage)} ${S.p.annee}</h1><p>Situation au <b>${fd(d)}</b> · Responsable : ${E(S.p.resp)}</p><p><b>${M.length}</b> agents · <b>${O.filter(r=>r.r!='ABS').length}</b> évaluations · <b>${Math.round(100*nA/(M.length*S.fi.length||1))} %</b> de fiches validées · <b>${ap}</b> aptes tous domaines · <b>${rl.length}</b> à relancer</p><h2>Aptitude par domaine</h2><table><tr><th>Domaine</th><th>Aptes</th><th>En cours</th><th>À démarrer</th></tr>${L(D,x=>`<tr><td>${E(S.dm[x])}</td>${['APTE','EN COURS','À DÉMARRER'].map(k=>`<td>${M.filter(m=>m.d[x]==k).length}</td>`).join('')}</tr>`)}</table><h2>Manœuvres des 7 derniers jours (${rc.length})</h2>${rc.length?`<table><tr><th>Date</th><th>Séance</th><th>Fiche</th><th>Agent</th><th>Poste</th><th>Évalué par</th><th>Résultat</th></tr>${L(rc,r=>`<tr><td>${fd(r.d)}</td><td>${E(r.s)}</td><td>${E(r.c)}</td><td>${E(r.a)}</td><td>${E(r.p)}</td><td>${E(r.i)}</td><td class='s ${r.r}'>${r.r}</td></tr>`)}</table>`:'<p>Aucune.</p>'}<h2>Agents à relancer</h2><p>${rl.map(m=>E(m.a)).join(', ')||'Personne.'}</p><h2>Matrice de suivi</h2><div class='w'><table><tr><th>Agent</th>${L(S.fi,f=>`<th>${E(f[0])}</th>`)}</tr>${L(M,m=>`<tr><td>${E(m.a)}</td>${L(m.s,x=>`<td class='s ${x}'>${x}</td>`)}</tr>`)}</table></div><p>A acquise · ECA en cours d’acquisition · NA non acquise · PE pas encore évaluée</p></body></html>`;
+try{const dl=await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:'suivi_manoeuvres_'+d+'.html',data:h});msg('Rapport téléchargé')}catch(e){if(e&&e.code=='declined')return;V='rg';R();$('#bk').value=h;msg('Téléchargement impossible ('+(e&&e.code||e)+') : copier ce texte et l’enregistrer en .html')}}
+function fadd(){const c=$("#fc").value.trim(),o=$("#fo").value.trim().toUpperCase();if(!c||!o||S.fi.some(f=>f[0]==c))return msg("Code manquant ou déjà utilisé");if(!S.dm[o])S.dm[o]=o;S.fi.push([c,o,$("#fg").value,$("#ft").value]);save();R()}
+const bk=()=>{$("#bk").value=JSON.stringify(S)},csv=()=>{$("#bk").value=["Date;Séance;Fiche;Agent;Équipe;Poste;Évalué par;Résultat;Observation"].concat(S.j.map(r=>[r.d,r.s,r.c,r.a,r.h,r.p,r.i,r.r,r.o].map(x=>String(x||"").replace(/;/g,",")).join(";"))).join("\n")},rs=()=>{try{S={...seed(),...JSON.parse($("#bk").value)};save();R();msg("Données restaurées")}catch(e){msg("Texte invalide")}};
+R();
+let DB=null,CID=Math.random().toString(36).slice(2),pt;
+const sy=t=>{const e=$('#sy');if(e)e.textContent=t};
+function push(){if(!DB)return;sy('⟳ envoi…');clearTimeout(pt);pt=setTimeout(()=>{S.ts=Date.now();DB.doc('suivi/main').set({s:JSON.stringify(S),ts:S.ts,by:CID}).then(()=>sy('☁ synchronisé')).catch(()=>sy('⚠ non synchronisé'))},800)}
+function adopt(d){try{S={...seed(),...JSON.parse(d.s)};S.ts=d.ts;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))R();msg('Données mises à jour depuis un autre appareil')}
+sy(window.claude?'… connexion':'Mode local : ouvrir via le lien claude.ai pour synchroniser');
+try{window.claude&&claude.use('db').then(d=>{if(!d){sy('Mode local');return}DB=d;sy('☁ connexion…');d.doc('suivi/main').onSnapshot(s=>{if(!s.exists){push();return}const x=s.data();if(x.by==CID)return;const t=S.ts||0;if(x.ts>t)adopt(x);else{sy('☁ synchronisé');if(x.ts<t)push()}},()=>sy('⚠ hors ligne'))})}catch(e){}
+</script><script id="cis-bridge">
+(function(){
+ if(window.parent===window)return;
+ var APP='man';var nk=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()};
+ var H={
+  ping:function(){return {v:'2026-12-04e',ops:Object.keys(this)}},
+  getCentre:function(){return {nom:S.p.centre,court:S.p.centre}},
+  setCentre:function(m){var c=m.c||{};if(c.court){S.p.centre=c.court;save();try{R()}catch(e){}}return {ok:1}},
+  personnel:function(){return S.ag.map(function(g){return {grade:g[0],nom:g[1],prenom:g[2],actif:true}})},
+  setPersonnel:function(m){var have={},n=0;S.ag.forEach(function(g){have[nk(g[1])+'|'+nk(g[2])]=1});
+   (m.list||[]).forEach(function(p){var k=nk(p.nom)+'|'+nk(p.prenom);if(have[k])return;have[k]=1;
+    var g=p.grade||'';if(g&&Array.isArray(S.gr)&&S.gr.indexOf(g)<0)S.gr.push(g);
+    S.ag.push([g||(S.gr&&S.gr[0])||'',String(p.nom).toUpperCase(),p.prenom||'']);n++});
+   if(n){save();try{R()}catch(e){}}return {added:n}}
+ };
+ window.addEventListener('message',function(e){
+  var m=e.data;if(!m||m.cisBridge!==1||e.source!==window.parent||!m.reqId)return;
+  var out;try{out=H[m.op]?H[m.op](m):{error:'op inconnue'}}catch(err){out={error:String(err&&err.message||err)}}
+  window.parent.postMessage({cisBridge:1,reqId:m.reqId,app:APP,op:m.op,data:out},'*');
+ });
+ window.parent.postMessage({cisBridge:1,app:APP,op:'ready'},'*');
+})();
+</script></body></html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestion des EPI – CIS de Ponérihouen</title>
+<style>
+:root{--n:#14284b;--n2:#24427a;--r:#c8202f;--bg:#eef1f6;--ln:#d3d9e4;--tx:#1b2333;--mu:#5d6a82;--ok:#1f7a45;--wa:#a65f00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+nav{width:215px;flex:none;background:var(--n);color:#fff;padding:18px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav h1{font-size:16px;margin:0 18px 18px;line-height:1.25}nav h1 small{display:block;font-weight:400;opacity:.7;margin-top:3px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:4px solid transparent;color:#dbe3f3;padding:11px 18px;font:inherit;cursor:pointer}
+nav button:hover{background:var(--n2)}nav button.warn::after{content:" ●";color:#ff7b7b}nav button.on{border-left-color:var(--r);background:var(--n2);color:#fff;font-weight:600}
+main{flex:1;min-width:0;padding:18px 24px}
+header{display:flex;margin-bottom:16px}header input{max-width:520px}
+h2{margin:0 0 12px;font-size:22px;color:var(--n)}h3{margin:18px 0 8px;color:var(--n)}
+input,select,textarea,button{font:inherit}
+input,select,textarea{border:1px solid #aab4c6;border-radius:5px;padding:7px 9px;background:#fff;color:inherit;width:100%}
+:focus-visible{outline:3px solid #6f9bff;outline-offset:1px}
+.btn{background:var(--n);color:#fff;border:0;border-radius:5px;padding:8px 14px;cursor:pointer;display:inline-block}.btn:hover{background:var(--n2)}
+.btn.r{background:var(--r)}.btn.g{background:#fff;color:var(--n);border:1px solid var(--n)}.btn.g:hover{background:#e3e8f1}.btn.s{padding:3px 9px;font-size:13px}
+.btn.g.r{background:#fff;color:var(--r);border-color:var(--r)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}.bar input,.bar select{width:auto;min-width:160px}.bar .sp{flex:1}
+.tw{overflow:auto;background:#fff;border:1px solid var(--ln);border-radius:6px}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}
+th{background:#e3e8f1;color:var(--n);font-weight:600;white-space:nowrap}td.a{white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+.k{background:#fff;border:1px solid var(--ln);border-top:4px solid var(--n);border-radius:6px;padding:10px 14px}.k b{display:block;font-size:28px;color:var(--n)}.k.w{border-top-color:var(--r)}.k.w b{color:var(--r)}
+.al{background:#fff4d6;border:1px solid #e6c15a;border-left:5px solid #d99a00;padding:10px 14px;border-radius:5px;margin-bottom:12px}.al.d{background:#fdebed;border-color:#e59aa1;border-left-color:var(--r)}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;background:#e3e8f1}.b.ok{background:#d9f0e2;color:var(--ok)}.b.wa{background:#fff0cc;color:var(--wa)}.b.ko{background:#fbdadd;color:#9b1420}
+.mu{color:var(--mu)}
+dialog{border:0;border-radius:8px;padding:0;width:min(760px,95vw);box-shadow:0 10px 40px #0006}dialog::backdrop{background:#0008}
+.dh{background:var(--n);color:#fff;padding:12px 18px;font-weight:600}.db{padding:16px 18px;max-height:78vh;overflow:auto}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.g2 .w{grid-column:1/-1}
+label.f{display:block;font-size:13px;color:var(--mu)}label.f input,label.f select,label.f textarea{margin-top:3px;font-size:15px;color:var(--tx)}
+.ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.er{color:#9b1420;font-weight:600;margin-top:10px}
+dl{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;margin:0 0 10px}dt{color:var(--mu)}dd{margin:0}
+.op{display:none}
+@media(max-width:800px){body{display:block}nav{width:auto;height:auto;position:static;display:flex;flex-wrap:wrap;padding:8px}nav h1{width:100%;margin:4px 8px}nav button{width:auto;border-left:0;border-bottom:3px solid transparent}.g2{grid-template-columns:1fr}}
+@media print{nav,header,.bar,.np,.ft{display:none!important}body{display:block;background:#fff}main{padding:0}.op{display:block;margin-bottom:8px}.tw{border:0;overflow:visible}body.pd main{display:none}dialog{position:static;box-shadow:none;width:100%}.db{max-height:none;overflow:visible}}
+</style></head>
+<body>
+<nav><h1><span class="cn">CIS de Ponérihouen</span><small>Gestion des EPI</small></h1>
+<button data-go="home">Tableau de bord</button><button data-go="pers">Personnel</button><button data-go="inv">Inventaire des EPI</button><button data-go="stock">Stock</button><button data-go="dot">Dotations</button><button data-go="types">Dotations types</button><button data-go="vie">Échéances</button><button data-go="ent">Entretien</button><button data-go="cmd">Commandes</button><button data-go="journal">Journal</button><button data-go="pointage">Pointage</button><button data-go="save">Sauvegarde</button></nav>
+<main><header class="np"><input id="q" type="search" placeholder="Rechercher un agent, un équipement, une dotation…" aria-label="Recherche générale"></header>
+<div id="fs" class="np"></div>
+<div class="op"><span class="cn">CIS de Ponérihouen</span> – Gestion des EPI – imprimé le <span id="pd"></span></div>
+<div id="v"></div></main>
+<dialog id="dlg"><div class="dh" id="dt"></div><div class="db" id="dc"></div></dialog>
+<script>
+const KEY='epi_cis_ponerihouen_v1',
+CATS={'Casques':'CAS','Vestes de feu':'VES','Pantalons de feu':'PAN','Gants':'GAN','Bottes et chaussures':'BOT','Cagoules':'CAG','Tenues de feu de forêt':'TFF','Vêtements de travail':'VET','Lunettes et protection du visage':'LUN','Protection auditive':'AUD','Lampes':'LAM','Haute visibilité et intempéries':'INT','Secours à personne (SAP)':'SAP','Hauteur et sauvetage':'HAU','Tronçonnage':'TRO','Autres EPI':'AUT'},
+DESIG={'Casques':['Casque F1 avec visière','Casque adapté aux feux de forêt','Casque de protection adapté aux risques','Casque de protection adapté (hauteur / sauvetage)','Casque avec visière (tronçonnage)'],
+'Vestes de feu':['Veste de protection incendie','Veste KERMEL TSI'],'Pantalons de feu':['Pantalon de protection incendie','Pantalon KERMEL TSI avec poches'],
+'Gants':['Gants de protection incendie','Gants FDF','Gants de manutention','Gants anti-coupure adaptés aux travaux','Gants adaptés aux travaux en hauteur','Gants adaptés au tronçonnage','Gants de rechange'],
+'Bottes et chaussures':['Bottes de protection incendie','Chaussures ou bottes adaptées aux feux de forêt','Chaussures de sécurité','Chaussures adaptées aux interventions','Chaussures adaptées (hauteur / sauvetage)','Chaussures ou bottes anti-coupure adaptées','Bottes adaptées aux intempéries'],
+'Cagoules':['Cagoule de protection thermique','Cagoule de rechange'],
+'Tenues de feu de forêt':['Veste de protection FDF','Pantalon de protection FDF','Protection de nuque'],
+'Vêtements de travail':['Tee-shirt','Tee-shirt manches longues','Tenue de travail','Tenue de service','Sous-vêtements techniques adaptés aux interventions incendie','Veste de protection adaptée aux travaux','Vêtements de rechange'],
+'Lunettes et protection du visage':['Lunettes de protection','Protection faciale'],
+'Protection auditive':['Protection auditive'],
+'Lampes':['Lampe de casque','Lampe frontale','Lampe individuelle'],
+'Haute visibilité et intempéries':['Veste haute visibilité','Gilet haute visibilité','Vêtement de pluie','Veste imperméable','Pantalon imperméable'],
+'Secours à personne (SAP)':['Gants médicaux à usage unique','Masques médicaux','Masques FFP2','Surblouses de protection à usage unique','Tablier de protection à usage unique','Solution hydroalcoolique'],
+'Hauteur et sauvetage':['Harnais antichute','Longes de sécurité','Connecteurs et mousquetons compatibles','Équipements de protection individuelle contre les chutes','Équipements de protection adaptés au sauvetage'],
+'Tronçonnage':['Pantalon anti-coupure'],
+'Autres EPI':['Sac de transport des EPI','Sac de transport FDF','Sac individuel de rangement','Gourde ou système d\'hydratation','Ceinturon adapté aux interventions','Étiquettes d\'identification des équipements']},
+ETATS=['Neuf','Bon état','À vérifier','Détérioré','Indisponible','Réformé'],USABLE=['Neuf','Bon état'],
+GRADES=['Sapeur','Caporal','Caporal-chef','Sergent','Sergent-chef','Adjudant','Adjudant-chef','Major','Lieutenant','Capitaine','Commandant','Lieutenant-colonel','Colonel'];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),
+hit=(q,...v)=>{const t=norm(v.join(' '));return norm(q).split(/\s+/).filter(Boolean).every(w=>t.includes(w))},
+uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},
+fd=d=>d?d.split('-').reverse().join('/'):'',sum=(l,f)=>l.reduce((s,x)=>s+f(x),0),
+byDate=(a,b)=>b.date.localeCompare(a.date),byNum=(a,b)=>a.num.localeCompare(b.num,'fr',{numeric:true});
+/* ---------- Données : stockées dans le navigateur (localStorage) ---------- */
+const empty=()=>({personnel:[],epi:[],dotations:[],meta:{lastBackup:null,changes:0,demo:false}});
+let DB=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.personnel)&&Array.isArray(d.epi)&&Array.isArray(d.dotations)){d.meta=d.meta||empty().meta;return d}}catch(e){}return empty()})();
+/* Copie portable : données embarquées dans le fichier (clé USB) */
+(()=>{try{const el=document.getElementById('emb');if(!el)return;const E=JSON.parse(el.textContent),dd=E.data;if(!dd||!Array.isArray(dd.personnel)||!Array.isArray(dd.epi)||!Array.isArray(dd.dotations))return;
+ const has=DB.personnel.length||DB.epi.length||DB.dotations.length,adopt=()=>{DB=dd;DB.meta=DB.meta||empty().meta;DB.meta.embId=E.id;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(x){}};
+ if(!has)adopt();
+ else if(DB.meta.embId!==E.id){if(confirm('Cette copie portable contient des données exportées le '+new Date(E.date).toLocaleString('fr-FR')+'.\n\nOK = charger ces données (elles REMPLACENT celles de ce navigateur)\nAnnuler = garder les données de ce navigateur'))adopt();else{DB.meta.embId=E.id;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(x){}}}}catch(e){}})();
+function persist(){DB.meta.upd=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('Enregistrement impossible : '+e.message+'\nFaites une sauvegarde immédiatement (menu Sauvegarde).')}if(FH){clearTimeout(tmr);tmr=setTimeout(fwrite,200)}}
+/* ---------- Fichier de données lié : sauvegarde automatique sur le disque (Edge/Chrome) ---------- */
+let FH=null,FS='none',tmr=0;const FSA='showSaveFilePicker' in window,FT=[{description:'Données EPI (.json)',accept:{'application/json':['.json']}}];
+const idb=(m,v)=>new Promise((ok,ko)=>{const r=indexedDB.open('epi_cis_fh',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>ko(r.error);r.onsuccess=()=>{const s=r.result.transaction('h',m==='get'?'readonly':'readwrite').objectStore('h'),q=m==='get'?s.get('fh'):s.put(v,'fh');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}});
+const pack=()=>JSON.stringify({app:'epi-cis-ponerihouen',version:1,data:DB},null,1),okData=d=>d&&['personnel','epi','dotations'].every(k=>Array.isArray(d[k]));
+async function fwrite(){if(!FH)return;const pc=DB.meta.changes,pl=DB.meta.lastBackup;try{if(await FH.queryPermission({mode:'readwrite'})!=='granted'){FS='perm';return stat()}
+ DB.meta.lastBackup=new Date().toISOString();DB.meta.changes=0;const w=await FH.createWritable();await w.write(pack());await w.close();FS='ok';try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}catch(e){FS='err';DB.meta.changes=pc;DB.meta.lastBackup=pl}stat()}
+async function fconnect(ask){const m={mode:'readwrite'};let p=await FH.queryPermission(m);if(p!=='granted'&&ask)p=await FH.requestPermission(m);if(p!=='granted'){FS='perm';return}
+ try{const t=(await(await FH.getFile()).text()).trim();if(!t){FS='ok';return fwrite()}
+ const j=JSON.parse(t),d=j.data;if(j.app!=='epi-cis-ponerihouen'||!okData(d))throw 0;d.meta=d.meta||empty().meta;
+ if((DB.meta.upd||'')>(d.meta.upd||'')){FS='ok';await fwrite()}else{DB=d;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}FS='ok'}}catch(e){FS='err'}}
+async function flink(){try{FH=await showSaveFilePicker({suggestedName:'donnees-epi-ponerihouen.json',types:FT});try{await idb('put',FH)}catch(e){}FS='ok';await fwrite()}catch(e){FH=null;if(e.name!=='AbortError')alert('Impossible de créer le fichier : '+e.message)}render()}
+async function fopen(){try{const[h]=await showOpenFilePicker({types:FT}),j=JSON.parse(await(await h.getFile()).text()),d=j.data;if(j.app!=='epi-cis-ponerihouen'||!okData(d))return alert('Fichier non valide : ce n’est pas un fichier de données de ce logiciel.');
+ if((DB.personnel.length||DB.epi.length||DB.dotations.length)&&!confirm('Les données actuelles de ce navigateur vont être REMPLACÉES par celles du fichier ('+d.personnel.length+' agents, '+d.epi.length+' équipements, '+d.dotations.length+' dotations). Continuer ?'))return;
+ d.meta=d.meta||empty().meta;DB=d;FH=h;try{await idb('put',h)}catch(e){}FS='perm';await fconnect(true);persist()}catch(e){if(e.name!=='AbortError')alert('Impossible d’ouvrir le fichier : '+e.message)}render()}
+function stat(){const b=$('#fs');if(!b)return;
+ b.innerHTML=!FSA?'<div class="al">Sauvegarde automatique dans un fichier indisponible avec ce navigateur : utilisez Microsoft Edge ou Google Chrome, et faites des sauvegardes manuelles (menu Sauvegarde).</div>':FS==='ok'?`<div class="al" style="background:#e3f4ea;border-color:#8fcaa6;border-left-color:#1f7a45">✔ Sauvegarde automatique active : chaque modification est enregistrée dans le fichier <b>${esc(FH.name)}</b>.</div>`:FH?`<div class="al d"><b>${FS==='err'?'Échec d’écriture dans le fichier':'Autorisation à confirmer pour le fichier'} ${esc(FH.name)}.</b> <button class="btn s" data-act="fperm">Reconnecter le fichier</button></div>`:'<div class="al d"><b>Sauvegarde automatique non activée.</b> <button class="btn s" data-act="flink">Créer le fichier de données</button> <button class="btn s g" data-act="fopen">Ouvrir un fichier existant</button></div>'}
+function save(){DB.meta.changes=(DB.meta.changes||0)+1;persist()}
+const P=id=>DB.personnel.find(p=>p.id===id),E=id=>DB.epi.find(e=>e.id===id),
+nomP=p=>p?p.nom.toUpperCase()+' '+p.prenom:'(agent supprimé)',
+out=e=>DB.dotations.filter(d=>d.epi===e.id&&!d.retour),outQty=e=>sum(out(e),d=>+d.qte||1),
+dispo=e=>USABLE.includes(e.etat)?Math.max(0,(e.lot?+e.qte||0:1)-outQty(e)):0;
+const nextNum=c=>{const p=CATS[c];let m=0;DB.epi.forEach(e=>{const x=String(e.num).match(new RegExp('^'+p+'-(\\d+)$'));if(x)m=Math.max(m,+x[1])});return p+'-'+String(m+1).padStart(3,'0')};
+/* ---------- Affichage ---------- */
+const eb=s=>`<span class="b ${USABLE.includes(s)?'ok':s==='À vérifier'?'wa':'ko'}">${esc(s)}</span>`,
+bt=(a,t,id,l,c='g')=>`<button class="btn s ${c}" data-act="${a}" data-t="${t}" data-id="${esc(id)}">${l}</button> `,
+tbl=(cols,rows,act)=>rows.length?`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}${act?'<th class="np"></th>':''}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}${act?`<td class="a np">${act(r)}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="mu">Aucun résultat.</p>',
+dl=a=>`<dl>${a.map(([k,v])=>`<dt>${k}</dt><dd>${v||'—'}</dd>`).join('')}</dl>`;
+const C={
+pers:[['Nom',p=>`<b>${esc(p.nom.toUpperCase())}</b>`],['Prénom',p=>esc(p.prenom)],['Grade',p=>esc(p.grade)],['Statut',p=>p.statut],['Fonction',p=>esc(p.fonction)],['Effectif',p=>`<span class="b ${p.actif?'ok':''}">${p.actif?'Actif':'Inactif'}</span>`],['EPI en cours',p=>DB.dotations.filter(d=>d.agent===p.id&&!d.retour).length]],
+inv:[['N°',e=>`<b>${esc(e.num)}</b>`],['Catégorie',e=>esc(e.cat)],['Désignation',e=>esc([e.desig,e.marque,e.modele].filter(Boolean).join(' – '))],['Taille',e=>esc(e.taille)],['N° série',e=>esc(e.serie)],['État',e=>eb(e.etat)],['Emplacement',e=>esc(e.empl)],['Disponible',e=>e.lot?`${dispo(e)} / ${e.qte}`:out(e).length?'Attribué':dispo(e)?'Oui':'Non']],
+dot:[['Agent',d=>esc(nomP(P(d.agent)))],['Équipement',d=>E(d.epi)?esc(E(d.epi).num+' – '+E(d.epi).desig):'(supprimé)'],['Remise',d=>fd(d.date)],['Taille',d=>esc(d.taille)],['Qté',d=>d.qte||1],['État remise',d=>esc(d.etat)],['Retour',d=>d.retour?`${fd(d.retour)} (${esc(d.etatRetour)})`:'<span class="b wa">En cours</span>'],['Observations',d=>esc([d.obs,d.obsRetour].filter(Boolean).join(' | '))]]};
+const X={
+pers:[['Nom',p=>p.nom],['Prénom',p=>p.prenom],['Grade',p=>p.grade],['Statut',p=>p.statut],['Fonction',p=>p.fonction],['Effectif',p=>p.actif?'Actif':'Inactif'],['Observations',p=>p.obs]],
+inv:[['Numéro',e=>e.num],['Catégorie',e=>e.cat],['Désignation',e=>e.desig],['Marque',e=>e.marque],['Modèle',e=>e.modele],['Taille',e=>e.taille],['N° série',e=>e.serie],['Quantité (lot)',e=>e.lot?e.qte:''],['Disponibles',e=>dispo(e)],['État',e=>e.etat],['Emplacement',e=>e.empl],['Date achat/réception',e=>fd(e.achat)],['Observations',e=>e.obs]],
+dot:[['Agent',d=>nomP(P(d.agent))],['Équipement n°',d=>E(d.epi)?.num],['Désignation',d=>E(d.epi)?.desig],['Date de remise',d=>fd(d.date)],['Taille',d=>d.taille],['Quantité',d=>d.qte||1],['État à la remise',d=>d.etat],['Date de restitution',d=>fd(d.retour)],['État au retour',d=>d.etatRetour],['Observations',d=>[d.obs,d.obsRetour].filter(Boolean).join(' | ')]]};
+const F={pers:{q:'',statut:'',eff:''},inv:{q:'',cat:'',etat:'',dispo:''},dot:{q:'',agent:'',sit:'En cours'}};
+const M={pers:(q,p)=>hit(q,p.nom,p.prenom,p.grade,p.fonction,p.obs),
+inv:(q,e)=>hit(q,e.num,e.cat,e.desig,e.marque,e.modele,e.taille,e.serie,e.empl,e.obs),
+dot:(q,d)=>{const e=E(d.epi),p=P(d.agent);return hit(q,p&&p.nom,p&&p.prenom,e&&e.num,e&&e.desig,d.obs)}};
+const R={
+pers:()=>DB.personnel.filter(p=>M.pers(F.pers.q,p)&&(!F.pers.statut||p.statut===F.pers.statut)&&(!F.pers.eff||(F.pers.eff==='Actifs')===!!p.actif)).sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr')),
+inv:()=>DB.epi.filter(e=>M.inv(F.inv.q,e)&&(!F.inv.cat||e.cat===F.inv.cat)&&(!F.inv.etat||e.etat===F.inv.etat)&&(!F.inv.dispo||(F.inv.dispo==='Disponibles'?dispo(e)>0:F.inv.dispo==='Attribués'?outQty(e)>0:dispo(e)===0))).sort(byNum),
+dot:()=>DB.dotations.filter(d=>M.dot(F.dot.q,d)&&(!F.dot.agent||d.agent===F.dot.agent)&&(!F.dot.sit||(F.dot.sit==='En cours')===!d.retour)).sort(byDate)};
+const A={pers:p=>bt('view','pers',p.id,'Voir')+bt('edit','pers',p.id,'Modifier')+bt('del','pers',p.id,'Supprimer','r'),
+inv:e=>bt('view','epi',e.id,'Voir')+bt('edit','epi',e.id,'Modifier')+(dispo(e)>0?bt('give','epi',e.id,'Attribuer'):'')+(e.etat!=='Réformé'?bt('ref','epi',e.id,'Réformer','r'):'')+bt('del','epi',e.id,'Supprimer','r'),
+dot:d=>(d.retour?'':bt('ret','dot',d.id,'Restituer'))+bt('dech','dot',d.id,'Décharge')};
+let view='home',prev='home',NOTE='';
+const stock=e=>{const c=DB.epi.filter(x=>x.cat===e.cat),a=c.filter(x=>x.desig===e.desig&&x.taille===e.taille);return[sum(c,dispo),sum(a,dispo)]};
+const sel=(k,f,l,o)=>`<select data-f="${k}.${f}" aria-label="${l}"><option value="">${l}</option>${o.map(x=>`<option ${F[k][f]===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+function list(title,k,add,ph,filters,extra=''){return `<h2>${title}</h2><div class="bar np"><input type="search" data-f="${k}.q" value="${esc(F[k].q)}" placeholder="${ph}" aria-label="${ph}">${filters.join('')}${extra}<span class="sp"></span><button class="btn" data-act="add">${add[0]==='>'?add.slice(1):'+ '+add}</button><button class="btn g" data-act="csv">Exporter en CSV (Excel)</button><button class="btn g" data-act="print">Imprimer</button></div><p class="mu" id="cnt"></p><div id="tbl"></div>`}
+function fill(){if(!$('#tbl'))return;const rows=R[view]();$('#cnt').textContent=rows.length+' résultat(s)';$('#tbl').innerHTML=tbl(C[view],rows,A[view])}
+const VW={
+home(){const m=DB.meta,age=m.lastBackup?Math.floor((Date.now()-new Date(m.lastBackup))/864e5):null;let al='';
+ if(m.demo)al+='<div class="al d"><b>Données fictives de démonstration.</b> Effacez-les (menu Sauvegarde) avant de saisir les vrais EPI.</div>';
+ else if((m.changes||0)>0&&(age===null||age>=7))al+=`<div class="al${age===null||age>=30?' d':''}"><b>Sauvegarde conseillée.</b> ${age===null?'Aucune sauvegarde faite':'Dernière sauvegarde il y a '+age+' jour(s)'}, ${m.changes} modification(s) depuis. <button class="btn s" data-go="save">Sauvegarder</button></div>`;
+ if(!DB.personnel.length&&!DB.epi.length)al+='<div class="al">Base vide. Commencez par ajouter des agents (Personnel) puis des équipements (Inventaire).</div>';
+ {const su=stockRows().filter(r=>r.st==='Rupture'||r.st==='Sous le seuil').length,ic=DB.personnel.filter(p=>p.actif&&dtCheck(p).some(l=>l.miss>0)).length;if(su)al+='<div class="al d"><b>'+su+' référence(s) sous le seuil de stock ou en rupture.</b> <button class="btn s" data-go="stock">Voir le stock</button></div>';if(ic)al+='<div class="al"><b>'+ic+' agent(s) avec une dotation incomplète.</b> <button class="btn s" data-go="pers">Voir le personnel</button></div>';if(DB.epi.length){const lp=(DB.meta.pointages[0]||{}).date,jj=lp?Math.floor((Date.now()-new Date(lp))/864e5):null;if(jj===null||jj>180)al+='<div class="al"><b>'+(jj===null?'Aucun pointage d’inventaire enregistré.':'Dernier pointage d’inventaire il y a '+jj+' jours.')+'</b> <button class="btn s" data-go="pointage">Faire un pointage</button></div>'}}
+ {const vr=vieRows(),n2=vr.filter(r=>r.lvl===2).length,n1=vr.filter(r=>r.lvl===1).length,ec=DB.entretiens.filter(x=>x.statut==='En cours'&&x.prevu&&x.prevu<today()).length;if(n2)al+='<div class="al d"><b>'+n2+' équipement(s) avec une échéance dépassée (fin de vie ou contrôle).</b> <button class="btn s" data-go="vie">Voir les échéances</button></div>';else if(n1)al+='<div class="al"><b>'+n1+' échéance(s) à venir (fin de vie ou contrôle).</b> <button class="btn s" data-go="vie">Voir les échéances</button></div>';if(ec)al+='<div class="al"><b>'+ec+' intervention(s) d’entretien en retard.</b> <button class="btn s" data-go="ent">Voir l’entretien</button></div>'}
+ const bad=DB.epi.filter(e=>!USABLE.includes(e.etat)&&e.etat!=='Réformé').length,
+ cats=Object.keys(CATS).map(c=>{const l=DB.epi.filter(e=>e.cat===c);return{c,n:l.length,d:sum(l,dispo),a:sum(l,outQty),h:l.filter(e=>!USABLE.includes(e.etat)&&e.etat!=='Réformé').length}}),
+ cc=[['Catégorie',r=>r.c],['Fiches',r=>r.n],['Disponibles',r=>r.d],['Attribués',r=>r.a],['À vérifier / hors service',r=>r.h?`<span class="b ko">${r.h}</span>`:0]];
+ return `<h2>Tableau de bord</h2>${al}<div class="kp"><div class="k"><b>${DB.personnel.filter(p=>p.actif).length}</b>agents actifs</div><div class="k"><b>${DB.epi.length}</b>fiches équipement</div><div class="k"><b>${sum(DB.epi,dispo)}</b>disponibles</div><div class="k"><b>${sum(DB.epi,outQty)}</b>attribués</div><div class="k ${bad?'w':''}"><b>${bad}</b>à vérifier / hors service</div></div>
+ <h3>Par catégorie</h3>${tbl(cc,cats)}<p class="mu">« Disponibles » = articles neufs ou en bon état et non attribués (lots comptés à la pièce). Un équipement à vérifier, détérioré ou indisponible n’est jamais compté comme disponible.</p>
+ <h3>Dernières dotations</h3>${tbl(C.dot,[...DB.dotations].sort(byDate).slice(0,5))}`},
+pers:()=>list('Personnel','pers','Nouvel agent','Rechercher un agent…',[sel('pers','statut','Tous les statuts',['SPP','SPV']),sel('pers','eff','Tout l’effectif',['Actifs','Inactifs'])]),
+inv:()=>list('Inventaire des EPI','inv','Nouvel équipement','Rechercher un équipement…',[sel('inv','cat','Toutes catégories',Object.keys(CATS)),sel('inv','etat','Tous les états',ETATS),sel('inv','dispo','Toute disponibilité',['Disponibles','Attribués','Non attribuables'])],'<button class="btn" data-act="recep">+ Réception de nouveaux EPI</button>'),
+dot:()=>list('Dotations individuelles','dot','Nouvelle dotation','Rechercher (agent, équipement)…',[`<select data-f="dot.agent" aria-label="Agent"><option value="">Tous les agents</option>${[...DB.personnel].sort((a,b)=>nomP(a).localeCompare(nomP(b),'fr')).map(p=>`<option value="${esc(p.id)}" ${F.dot.agent===p.id?'selected':''}>${esc(nomP(p))}${p.actif?'':' (inactif)'}</option>`).join('')}</select>`,sel('dot','sit','Toutes (en cours et restituées)',['En cours','Restituées'])],'<button class="btn" data-act="grp">+ Remise groupée</button>'),
+find(){const q=$('#q').value,s=[['Personnel','pers',DB.personnel.filter(p=>M.pers(q,p))],['Inventaire','inv',DB.epi.filter(e=>M.inv(q,e))],['Dotations','dot',DB.dotations.filter(d=>M.dot(q,d))]].filter(x=>x[2].length);
+ return `<h2>Résultats pour « ${esc(q)} »</h2>`+(s.map(x=>`<h3>${x[0]} (${x[2].length})</h3>${tbl(C[x[1]],x[2],A[x[1]])}`).join('')||'<p class="mu">Aucun résultat.</p>')},
+save(){const m=DB.meta;return `<h2>Sauvegarde et restauration</h2>
+ <div class="al">Voir aussi le bandeau en haut de page (sauvegarde automatique dans un fichier). Les données sont aussi enregistrées dans le <b>stockage local du navigateur</b> de cet ordinateur (pas dans le fichier HTML). Elles sont perdues si les données de navigation sont effacées, ou invisibles si vous ouvrez le logiciel avec un autre navigateur ou depuis un autre dossier. <b>Une sauvegarde dans un fichier est donc indispensable.</b></div>
+ <p>Dernière sauvegarde : <b>${m.lastBackup?new Date(m.lastBackup).toLocaleString('fr-FR'):'jamais'}</b> — ${m.changes||0} modification(s) depuis.</p>
+ <div class="bar"><button class="btn" data-act="bk">Télécharger une sauvegarde (.json)</button><label class="btn g" style="cursor:pointer">Restaurer une sauvegarde…<input type="file" id="rf" accept=".json,application/json" hidden></label></div>
+  <h3>Code d’accès</h3><p>Code d’accès : <b>${m.pwd?'activé':'non activé'}</b>. Il verrouille l’écran à l’ouverture du logiciel et après 10 minutes d’inactivité. Il <b>ne chiffre pas</b> les fichiers de sauvegarde ni la copie portable : gardez-les en lieu sûr.</p><div class="bar"><button class="btn" data-act="pwd">${m.pwd?'Changer le code':'Définir un code d’accès'}</button>${m.pwd?'<button class="btn g r" data-act="pwd-del">Supprimer le code</button>':''}</div>
+  <h3>Copie portable pour clé USB</h3><p>Crée <b>un seul fichier</b> qui contient le logiciel <b>et toutes vos données</b> à ce jour. Copiez-le sur une clé USB : il s’ouvre sur n’importe quel ordinateur (Edge, Chrome ou Firefox) avec vos données. Les modifications faites sur l’autre ordinateur restent sur cet ordinateur-là : pour les rapporter, faites une sauvegarde (.json) et restaurez-la ici.</p><div class="bar"><button class="btn" data-act="portable">Créer une copie portable (logiciel + données)</button></div>
+ <h3>Exports pour Excel (CSV)</h3><div class="bar"><button class="btn g" data-act="csv" data-k="pers">Personnel</button><button class="btn g" data-act="csv" data-k="inv">Inventaire</button><button class="btn g" data-act="csv" data-k="dot">Dotations</button></div>
+ <h3>Démonstration et remise à zéro</h3><div class="bar"><button class="btn g" data-act="demo">Charger des données fictives</button><button class="btn g r" data-act="wipe">Effacer toutes les données</button></div>`}};
+/* ===== Modules ajoutés : journal, réception, réforme, stock, pointage, dotations types, décharge ===== */
+const MOTIFS=['Usé / fin de vie','Détérioré','Périmé / non conforme','Perdu','Détruit en intervention','Autre'],
+TCAT={'Casques':'casque','Vestes de feu':'veste','Tenues de feu de forêt':'veste','Pantalons de feu':'pantalon','Bottes et chaussures':'pointure','Gants':'gants'},
+TL={veste:'Veste',teeshirt:'Tee-shirt',pantalon:'Pantalon',pointure:'Pointure',casque:'Casque',gants:'Gants'},
+JT=['Réception','Création','Remise','Restitution','Réforme','Modification','Correction','Pointage','Contrôle','Entretien','Note'],
+dm=(a,b)=>{a=norm(a);b=norm(b);return !!a&&!!b&&(a.includes(b)||b.includes(a))},
+SK=e=>e.cat+'|'+e.desig+'|'+(e.taille||''),
+jd=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0),
+dur=d=>{if(!d)return '';const j=Math.floor((Date.now()-new Date(d))/864e5);return j<0?'':j<60?j+' j':j<730?Math.round(j/30.4)+' mois':(j/365).toFixed(1).replace('.',',')+' ans'};
+let PTRES=null;
+function ens(){const m=DB.meta=DB.meta||{};m.seuils=m.seuils||{};m.types=m.types||[];m.pointages=m.pointages||[];DB.entretiens=DB.entretiens||[];
+ if(!Array.isArray(DB.journal)){DB.journal=[];DB.dotations.forEach(d=>{if(!d.date)return;const e=E(d.epi)||{},b={epi:d.epi,num:e.num||'',desig:e.desig||'',agent:d.agent,ag:nomP(P(d.agent)),qte:+d.qte||1};DB.journal.push({id:uid(),date:d.date,type:'Remise',...b,detail:'Reconstitué depuis les dotations'});if(d.retour)DB.journal.push({id:uid(),date:d.retour,type:'Restitution',...b,detail:'Reconstitué – état au retour : '+(d.etatRetour||'')})})}}
+const logJ=(type,e,x={})=>{ens();DB.journal.push({id:uid(),date:x.date||today(),ts:Date.now(),type,epi:e?e.id:'',num:e?e.num:'',desig:e?e.desig:'',agent:x.agent||'',ag:x.agent?nomP(P(x.agent)):'',qte:x.qte||'',detail:x.detail||''})};
+function learn(c,dz){if(!dz)return;if(![...(DESIG[c]||[]),...((DB.meta.desig&&DB.meta.desig[c])||[])].some(x=>x.toLowerCase()===dz.toLowerCase())){DB.meta.desig=DB.meta.desig||{};(DB.meta.desig[c]=DB.meta.desig[c]||[]).push(dz)}}
+function bindDd(f){let dd=$('#dd');if(!dd){dd=document.createElement('datalist');dd.id='dd';document.body.appendChild(dd)}const ud=()=>{dd.innerHTML=[...(DESIG[f.elements.cat.value]||[]),...(((DB.meta.desig||{})[f.elements.cat.value])||[])].map(x=>`<option value="${esc(x)}">`).join('')};ud();f.elements.cat.addEventListener('change',ud)}
+
+/* 1. Réception de nouveaux EPI */
+function formRec(){form('Réception de nouveaux EPI',fld('Catégorie','cat','Casques','select',{opts:Object.keys(CATS)})+fld('Désignation','desig','','text',{req:1,w:'w',list:'dd'})+fld('Marque','marque')+fld('Modèle','modele')+fld('Taille','taille')+fld('Quantité reçue','n','1','number',{req:1,min:1})+fld('Date de réception','achat',today(),'date',{req:1})+fld('État à la réception','etat','Neuf','select',{opts:ETATS.filter(x=>x!=='Réformé')})+fld('Emplacement de stockage','empl')+fld('Fournisseur / n° de bon de livraison','fourn')+fld('Durée de vie (années, facultatif)','vieAns','','number',{min:0})+fld('Périodicité du contrôle (mois, facultatif)','ctrlMois','','number',{min:0})+'<label class="f w"><input type="checkbox" name="lot" style="width:auto"> Article suivi en lot (une seule fiche avec quantité) — petits articles non individualisés. Sinon : une fiche et un numéro par article.</label>'+fld('Observations','obs','','area',{w:'w'}),o=>{
+ const n=parseInt(o.n,10);if(!(n>=1&&n<=500))return 'Quantité : entre 1 et 500.';
+ const lot=o.lot==='on',base={cat:o.cat,desig:o.desig,marque:o.marque,modele:o.modele,taille:o.taille,serie:'',etat:o.etat,empl:o.empl,achat:o.achat,fourn:o.fourn,miseService:o.achat,vieAns:o.vieAns?+o.vieAns:'',ctrlMois:o.ctrlMois?+o.ctrlMois:'',dernierCtrl:'',obs:o.obs},fr=o.fourn?' – '+o.fourn:'';
+ learn(o.cat,o.desig);
+ if(lot){const ex=DB.epi.find(e=>e.lot&&e.etat===o.etat&&e.cat===o.cat&&norm(e.desig)===norm(o.desig)&&norm(e.taille)===norm(o.taille)&&norm(e.marque)===norm(o.marque)&&norm(e.modele)===norm(o.modele));
+  if(ex){ex.qte=(+ex.qte||0)+n;ex.achat=o.achat;logJ('Réception',ex,{qte:n,date:o.achat,detail:'Ajout de '+n+' au lot '+ex.num+' (nouveau total : '+ex.qte+')'+fr})}
+  else{const ne={id:uid(),num:nextNum(o.cat),lot:true,qte:n,...base};DB.epi.push(ne);logJ('Réception',ne,{qte:n,date:o.achat,detail:'Nouveau lot '+ne.num+' : '+n+' article(s)'+fr})}
+  NOTE='Réception enregistrée : '+n+' × '+o.desig+' (lot).'}
+ else{const l=[];for(let i=0;i<n;i++){const ne={id:uid(),num:nextNum(o.cat),lot:false,qte:'',...base};DB.epi.push(ne);l.push(ne)}
+  logJ('Réception',l[0],{qte:n,date:o.achat,detail:n+' fiche(s) créée(s) : '+l[0].num+(n>1?' à '+l[n-1].num:'')+fr});
+  NOTE='Réception enregistrée : '+n+' × '+o.desig+' – numéros '+l[0].num+(n>1?' à '+l[n-1].num:'')+'.'}
+ save()},'Enregistrer la réception');bindDd($('#fm'))}
+
+/* 3. Réforme */
+function formRef(id){const e=E(id);if(!e)return;
+ if(e.etat==='Réformé')return alert('Cet équipement est déjà réformé.');
+ if(!e.lot&&out(e).length)return alert('Cet équipement est attribué à '+nomP(P(out(e)[0].agent))+' : enregistrez d’abord sa restitution (menu Dotations), puis réformez-le.');
+ const av=e.lot?Math.max(0,(+e.qte||0)-outQty(e)):1;
+ if(e.lot&&av<1)return alert('Aucun article de ce lot n’est en stock (tous sont attribués).');
+ form('Réforme – '+e.num+' – '+e.desig,'<p class="w">La réforme retire définitivement l’équipement du stock utilisable. Il reste dans l’historique et le journal.</p>'+fld('Date de réforme','date',today(),'date',{req:1})+(e.lot?fld('Quantité réformée (maximum '+av+')','qr',String(av),'number',{min:1,req:1}):'')+fld('Motif','motif',MOTIFS[0],'select',{opts:MOTIFS,req:1})+fld('Observations','obs','','area',{w:'w'}),o=>{
+ const q=e.lot?parseInt(o.qr,10):1;if(e.lot&&!(q>=1&&q<=av))return 'Quantité impossible : entre 1 et '+av+'.';
+ e.reformes=e.reformes||[];e.reformes.push({date:o.date,qte:q,motif:o.motif,obs:o.obs});
+ if(e.lot){e.qte=(+e.qte||0)-q;e.obs=[e.obs,fd(o.date)+' : '+q+' article(s) réformé(s) ('+o.motif+')'].filter(Boolean).join(' | ')}else e.etat='Réformé';
+ logJ('Réforme',e,{qte:q,date:o.date,detail:o.motif+(o.obs?' – '+o.obs:'')});save();NOTE='Réforme enregistrée : '+e.num+(e.lot?' ('+q+' article(s))':'')+'.'},'Enregistrer la réforme')}
+
+/* 2. Journal */
+function formNote(){const eq=[...DB.epi].sort(byNum);form('Ajouter une note au journal',fld('Date','date',today(),'date',{req:1})+fld('Type','type','Note','select',{opts:['Note','Correction']})+fld('Équipement concerné (facultatif)','epi','','select',{opts:[['','— Aucun —'],...eq.map(e=>[e.id,e.num+' – '+e.desig])],w:'w'})+fld('Détail','detail','','area',{w:'w'}),o=>{if(!o.detail)return 'Indiquez le détail.';logJ(o.type,E(o.epi),{date:o.date,detail:o.detail});save()})}
+C.journal=[['Date',j=>fd(j.date)],['Type',j=>`<span class="b ${({'Réforme':'ko','Réception':'ok','Remise':'wa'})[j.type]||''}">${esc(j.type)}</span>`],['Équipement',j=>j.num?esc(j.num+' – '+j.desig):''],['Agent',j=>esc(j.ag||'')],['Qté',j=>j.qte],['Détail',j=>esc(j.detail)]];
+X.journal=[['Date',j=>fd(j.date)],['Type',j=>j.type],['N° équipement',j=>j.num],['Désignation',j=>j.desig],['Agent',j=>j.ag],['Quantité',j=>j.qte],['Détail',j=>j.detail]];
+F.journal={q:'',type:''};M.journal=(q,j)=>hit(q,j.num,j.desig,j.ag,j.type,j.detail);
+R.journal=()=>DB.journal.filter(j=>M.journal(F.journal.q,j)&&(!F.journal.type||j.type===F.journal.type)).sort(jd);
+VW.journal=()=>list('Journal des mouvements','journal','Ajouter une note','Rechercher (équipement, agent, détail)…',[sel('journal','type','Tous les types',JT)]);
+
+/* 4. Stock par désignation et par taille */
+function stockRows(){const g={};DB.epi.forEach(e=>{const t=e.lot?(+e.qte||0):1,a=outQty(e);if(e.etat==='Réformé'||(t<=0&&!a))return;const k=SK(e),r=g[k]=g[k]||{k,cat:e.cat,desig:e.desig,taille:e.taille||'',tot:0,dis:0,att:0,hs:0};r.tot+=t;r.dis+=dispo(e);r.att+=a;r.hs+=Math.max(0,t-a-dispo(e))});
+ return Object.values(g).map(r=>{const v=DB.meta.seuils[r.k];r.seuil=v===undefined||v===''?'':+v;r.st=r.seuil===''?'—':r.dis<r.seuil?(r.dis===0?'Rupture':'Sous le seuil'):'OK';return r}).sort((a,b)=>(a.cat+a.desig+a.taille).localeCompare(b.cat+b.desig+b.taille,'fr',{numeric:true}))}
+C.stock=[['Catégorie',r=>esc(r.cat)],['Désignation',r=>`<b>${esc(r.desig)}</b>`],['Taille',r=>esc(r.taille)],['Total',r=>r.tot],['Disponibles',r=>r.dis],['Attribués',r=>r.att],['À vérifier / hors service',r=>r.hs?`<span class="b ko">${r.hs}</span>`:0],['Seuil mini',r=>r.seuil===''?'—':r.seuil],['Situation',r=>r.st==='Rupture'||r.st==='Sous le seuil'?`<span class="b ko">${r.st}</span>`:r.st==='OK'?'<span class="b ok">OK</span>':'—']];
+X.stock=[['Catégorie',r=>r.cat],['Désignation',r=>r.desig],['Taille',r=>r.taille],['Total',r=>r.tot],['Disponibles',r=>r.dis],['Attribués',r=>r.att],['À vérifier / hors service',r=>r.hs],['Seuil mini',r=>r.seuil],['Situation',r=>r.st]];
+F.stock={q:'',cat:'',sit:''};M.stock=(q,r)=>hit(q,r.cat,r.desig,r.taille);
+R.stock=()=>stockRows().filter(r=>M.stock(F.stock.q,r)&&(!F.stock.cat||r.cat===F.stock.cat)&&(!F.stock.sit||(F.stock.sit==='Sous le seuil / rupture'?(r.st==='Rupture'||r.st==='Sous le seuil'):r.seuil==='')));
+A.stock=r=>bt('seuil','stock',r.k,'Seuil mini');
+VW.stock=()=>list('Stock par désignation et par taille','stock','Réception de nouveaux EPI','Rechercher une désignation…',[sel('stock','cat','Toutes catégories',Object.keys(CATS)),sel('stock','sit','Toute situation',['Sous le seuil / rupture','Sans seuil défini'])])+'<p class="mu">« Disponibles » = neufs ou en bon état, non attribués. Le seuil mini déclenche une alerte sur le tableau de bord quand les disponibles passent en dessous.</p>';
+
+/* 5. Pointage d’inventaire */
+const theo=e=>e.lot?Math.max(0,(+e.qte||0)-outQty(e)):(out(e).length?0:1),
+ptRows=()=>DB.epi.filter(e=>e.etat!=='Réformé'&&theo(e)>0&&!DB.entretiens.some(x=>x.epi===e.id&&x.statut==='En cours')),
+pv=e=>((DB.meta.pointage||{}).items||{})[e.id];
+function ptEcart(e){const v=pv(e);if(v===undefined||v==='')return '<span class="mu">Non pointé</span>';if(e.lot){const d=(parseInt(v,10)||0)-theo(e);return d===0?'<span class="b ok">Conforme</span>':`<span class="b ko">${d>0?'+':''}${d}</span>`}return v==='p'?'<span class="b ok">Conforme</span>':'<span class="b ko">Absent</span>'}
+C.pointage=[['N°',e=>`<b>${esc(e.num)}</b>`],['Désignation',e=>esc([e.desig,e.marque,e.modele].filter(Boolean).join(' – '))],['Taille',e=>esc(e.taille)],['Emplacement',e=>esc(e.empl)],['Théorique',e=>theo(e)],['Constaté',e=>e.lot?`<input type="number" min="0" data-pt="${e.id}" value="${esc(pv(e)??'')}" style="width:90px">`:`<select data-pt="${e.id}" style="width:120px"><option value="">—</option><option value="p" ${pv(e)==='p'?'selected':''}>Présent</option><option value="a" ${pv(e)==='a'?'selected':''}>Absent</option></select>`],['Écart',e=>`<span id="ec-${e.id}">${ptEcart(e)}</span>`]];
+X.pointage=[['N°',e=>e.num],['Désignation',e=>e.desig],['Marque',e=>e.marque],['Modèle',e=>e.modele],['Taille',e=>e.taille],['Emplacement',e=>e.empl],['Théorique',e=>theo(e)],['Constaté',e=>pv(e)==='p'?'Présent':pv(e)==='a'?'Absent':(pv(e)??'')]];
+F.pointage={q:'',empl:'',cat:''};
+R.pointage=()=>ptRows().filter(e=>M.inv(F.pointage.q,e)&&(!F.pointage.empl||(e.empl||'')===F.pointage.empl)&&(!F.pointage.cat||e.cat===F.pointage.cat)).sort(byNum);
+VW.pointage=()=>{const pt=DB.meta.pointage;
+ if(!pt){const hs=DB.meta.pointages;return '<h2>Pointage d’inventaire</h2><div class="al">Le pointage compare ce que le logiciel indique en stock avec ce qui se trouve réellement dans les armoires. Équipements individuels : « Présent » ou « Absent ». Lots : quantité comptée. Les équipements attribués à un agent ne sont pas pointés.</div><div class="bar"><button class="btn" data-act="pt-start">Démarrer un pointage</button></div><h3>Pointages précédents</h3>'+(hs.length?tbl([['Date',h=>fd(h.date)],['Équipements',h=>h.total],['Conformes',h=>h.ok],['Écarts',h=>h.ec.length?`<span class="b ko">${h.ec.length}</span>`:0],['Non pointés',h=>h.np],['Corrections',h=>h.appl?'Appliquées':'Non appliquées']],hs,h=>bt('pt-view','pt',h.id,'Voir')):'<p class="mu">Aucun pointage enregistré.</p>')}
+ const emps=[...new Set(ptRows().map(e=>e.empl||'').filter(Boolean))].sort();
+ return list('Pointage en cours – '+fd(pt.date),'pointage','>Valider le pointage','Rechercher…',[sel('pointage','empl','Tous les emplacements',emps),sel('pointage','cat','Toutes catégories',Object.keys(CATS))],'<button class="btn g" data-act="pt-all">Tout marquer conforme (lignes affichées)</button><button class="btn g r" data-act="pt-cancel">Abandonner</button>')};
+function ptValidate(){const pt=DB.meta.pointage;if(!pt)return;let ok=0,np=0;const ec=[],rows=ptRows();
+ rows.forEach(e=>{const v=pt.items[e.id];if(v===undefined||v===''){np++;return}const th=theo(e),ds=e.desig+(e.taille?' ('+e.taille+')':'');if(e.lot){const c=parseInt(v,10)||0;if(c===th)ok++;else ec.push({id:e.id,num:e.num,desig:ds,th,c})}else if(v==='p')ok++;else ec.push({id:e.id,num:e.num,desig:ds,th:1,c:0})});
+ PTRES={ok,np,ec,total:rows.length};
+ dlg('Validation du pointage',`<p><b>${rows.length}</b> équipement(s) à pointer : <b>${ok}</b> conforme(s), <b>${ec.length}</b> écart(s), <b>${np}</b> non pointé(s).</p>`+(np?'<p style="color:#a65f00">Des équipements n’ont pas été pointés : ils seront indiqués « non pointés » dans le rapport.</p>':'')+(ec.length?tbl([['N°',x=>esc(x.num)],['Désignation',x=>esc(x.desig)],['Théorique',x=>x.th],['Constaté',x=>x.c]],ec):'<p>Aucun écart.</p>')+`<div class="ft"><button class="btn g" data-act="close">Retour</button><button class="btn g" data-act="pt-close">Clôturer sans modifier le stock</button>${ec.length?'<button class="btn" data-act="pt-apply">Clôturer et corriger le stock</button>':''}</div>`)}
+function ptEnd(apply){const pt=DB.meta.pointage,r=PTRES;if(!pt||!r)return;
+ if(apply)r.ec.forEach(x=>{const e=E(x.id);if(!e)return;if(e.lot){const nq=x.c+outQty(e);logJ('Correction',e,{qte:x.c-x.th,date:pt.date,detail:'Pointage : quantité en stock '+x.th+' → '+x.c+' (lot : '+(+e.qte||0)+' → '+nq+')'});e.qte=nq}else{e.etat='Indisponible';e.obs=[e.obs,fd(pt.date)+' : introuvable au pointage'].filter(Boolean).join(' | ');logJ('Correction',e,{date:pt.date,detail:'Pointage : équipement introuvable, état → Indisponible'})}});
+ DB.meta.pointages.unshift({id:pt.id,date:pt.date,total:r.total,ok:r.ok,np:r.np,ec:r.ec,appl:!!apply});
+ logJ('Pointage',null,{date:pt.date,detail:r.total+' à pointer : '+r.ok+' conforme(s), '+r.ec.length+' écart(s), '+r.np+' non pointé(s)'+(apply?' – corrections appliquées':'')});
+ DB.meta.pointage=null;PTRES=null;save();shut();NOTE='Pointage clôturé.';render()}
+function ptView(id){const h=DB.meta.pointages.find(x=>x.id===id);if(!h)return;dlg('Pointage du '+fd(h.date),`<p><b>${h.total}</b> équipement(s) : ${h.ok} conforme(s), ${h.ec.length} écart(s), ${h.np} non pointé(s). Corrections au stock : ${h.appl?'appliquées':'non appliquées'}.</p>`+(h.ec.length?tbl([['N°',x=>esc(x.num)],['Désignation',x=>esc(x.desig)],['Théorique',x=>x.th],['Constaté',x=>x.c]],h.ec):'<p>Aucun écart.</p>')+'<div class="ft np"><button class="btn g" data-act="print-d">Imprimer</button><button class="btn" data-act="close">Fermer</button></div>')}
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.pt;if(!id||!DB.meta.pointage)return;DB.meta.pointage.items[id]=e.target.value;save();const q=E(id),c=$('#ec-'+id);if(c&&q)c.innerHTML=ptEcart(q)});
+
+/* 7. Dotations types */
+function dtCheck(p,tid){const t=DB.meta.types.find(x=>x.id===(tid||p.profil));if(!t)return[];const dt=DB.dotations.filter(d=>d.agent===p.id&&!d.retour);return t.lignes.map(l=>{const have=sum(dt.filter(d=>{const e=E(d.epi);return e&&(!l.cat||e.cat===l.cat)&&dm(e.desig,l.desig)}),d=>+d.qte||1);return{...l,have,miss:Math.max(0,l.qte-have)}})}
+const dtStat=p=>{if(!DB.meta.types.some(x=>x.id===p.profil))return '—';const m=dtCheck(p).filter(l=>l.miss>0).length;return m?`<span class="b ko">${m} manquant(s)</span>`:'<span class="b ok">Complète</span>'};
+C.pers.push(['Dotation type',p=>dtStat(p)]);
+Object.keys(TL).forEach(k=>X.pers.push(['Taille '+TL[k].toLowerCase(),p=>(p.tailles||{})[k]]));
+VW.types=()=>'<h2>Dotations types</h2><p class="mu">Définissez ce que doit détenir un agent selon son profil (ex. SPV incendie urbain). Affectez ensuite un profil à chaque agent (Personnel → Modifier) : le logiciel indique ce qui manque. La désignation est comparée à celle des équipements attribués (« Casque F1 » correspond à « Casque F1 avec visière »).</p><div class="bar"><button class="btn" data-act="tp-add">+ Nouveau profil</button></div>'+(DB.meta.types.map(t=>`<h3>${esc(t.nom)} <span class="mu" style="font-weight:400">– ${DB.personnel.filter(p=>p.profil===t.id).length} agent(s)</span></h3><div class="bar np">${bt('tpl-add','tp',t.id,'+ Ajouter une ligne')}${bt('tp-edit','tp',t.id,'Renommer')}${bt('tp-del','tp',t.id,'Supprimer le profil','r')}</div>`+(t.lignes.length?tbl([['Catégorie',l=>esc(l.cat)],['Désignation',l=>esc(l.desig)],['Quantité prévue',l=>l.qte]],t.lignes.map((l,i)=>({...l,i,tid:t.id})),l=>`<button class="btn s g r" data-act="tpl-del" data-t="${l.tid}" data-id="${l.i}">Retirer</button>`):'<p class="mu">Aucune ligne.</p>')).join('')||'<p class="mu">Aucun profil créé.</p>');
+function formT(id){const t=DB.meta.types.find(x=>x.id===id);form(id?'Renommer le profil':'Nouveau profil de dotation',fld('Nom du profil','nom',t?t.nom:'','text',{req:1,w:'w'}),o=>{if(!o.nom)return 'Indiquez un nom.';if(DB.meta.types.some(x=>x.id!==id&&norm(x.nom)===norm(o.nom)))return 'Ce profil existe déjà.';if(t)t.nom=o.nom;else DB.meta.types.push({id:uid(),nom:o.nom,lignes:[]});save()})}
+function formTL(tid){const t=DB.meta.types.find(x=>x.id===tid);if(!t)return;form('Ajouter une ligne – '+t.nom,fld('Catégorie','cat','Casques','select',{opts:Object.keys(CATS)})+fld('Désignation (ou début de désignation)','desig','','text',{req:1,w:'w',list:'dd'})+fld('Quantité prévue','qte','1','number',{min:1,req:1}),o=>{const q=parseInt(o.qte,10);if(!(q>=1))return 'Quantité invalide.';learn(o.cat,o.desig);t.lignes.push({cat:o.cat,desig:o.desig,qte:q});save()});bindDd($('#fm'))}
+
+/* 6. Fiche agent complète */
+function ficheP(id){const p=P(id),tl=p.tailles||{},ty=DB.meta.types.find(x=>x.id===p.profil),en=DB.dotations.filter(d=>d.agent===id&&!d.retour).sort(byDate),ck=dtCheck(p),eq=d=>E(d.epi)||{};
+ dlg('Fiche agent – '+nomP(p),dl([['Nom',esc(p.nom)],['Prénom',esc(p.prenom)],['Grade',esc(p.grade)],['Statut',p.statut],['Fonction',esc(p.fonction)],['Effectif',p.actif?'Actif':'Inactif'],['Tailles',Object.keys(TL).map(k=>TL[k]+' : '+esc(tl[k]||'—')).join(' • ')],['Dotation type',ty?esc(ty.nom):''],['Observations',esc(p.obs)]])
+ +'<h3>Équipements détenus actuellement ('+sum(en,d=>+d.qte||1)+')</h3>'+tbl([['N°',d=>esc(eq(d).num)],['Désignation',d=>E(d.epi)?esc([eq(d).desig,eq(d).marque,eq(d).modele].filter(Boolean).join(' – ')):'(supprimé)'],['Taille',d=>esc(d.taille)],['Qté',d=>d.qte||1],['État remise',d=>esc(d.etat)],['Remise',d=>fd(d.date)],['Détenu depuis',d=>dur(d.date)]],en)
+ +(ty?'<h3>Dotation type – '+esc(ty.nom)+'</h3>'+tbl([['Équipement',l=>esc(l.desig)],['Prévu',l=>l.qte],['Détenu',l=>l.have],['Situation',l=>l.miss?`<span class="b ko">Manque ${l.miss}</span>`:'<span class="b ok">Conforme</span>']],ck):'')
+ +'<h3>Historique complet</h3>'+tbl(C.dot.filter(c=>c[0]!=='Agent'),DB.dotations.filter(d=>d.agent===id).sort(byDate))
+ +`<div class="ft np"><button class="btn g" data-act="grp" data-t="pers" data-id="${id}">Remise groupée</button><button class="btn g" data-act="dech" data-t="pers" data-id="${id}">Fiche de dotation à signer</button><button class="btn g" data-act="print-d">Imprimer</button><button class="btn" data-act="close">Fermer</button></div>`)}
+
+/* 8. Fiche de décharge à signer */
+function decharge(kind,pid,ids){const p=P(pid);if(!p)return;const ds=DB.dotations.filter(d=>d.agent===pid&&ids.includes(d.id)).sort(byDate);
+ if(!ds.length)return alert('Aucun équipement en cours pour cet agent.');
+ const titre=kind==='retour'?'Décharge de restitution d’équipements de protection individuelle':kind==='situation'?'Fiche individuelle de dotation en EPI':'Décharge de remise d’équipements de protection individuelle',
+ id=([p.grade,p.nom.toUpperCase()+' '+p.prenom].filter(Boolean).join(' ')),
+ txt=kind==='retour'?`Je soussigné(e) ${esc(id)}, reconnais avoir restitué au chef de centre les équipements de protection individuelle listés ci-dessus, dans l’état indiqué.`:kind==='situation'?`Je soussigné(e) ${esc(id)}, reconnais détenir à ce jour les équipements de protection individuelle listés ci-dessus. Je m’engage à les utiliser conformément à leur destination et aux consignes reçues, à les entretenir, à signaler sans délai toute détérioration, perte ou vol, et à les restituer au chef de centre à la fin de mon engagement ou sur demande.`:`Je soussigné(e) ${esc(id)}, reconnais avoir reçu les équipements de protection individuelle listés ci-dessus, en bon état apparent sauf mention contraire. Je m’engage à les utiliser conformément à leur destination et aux consignes reçues, à les entretenir, à signaler sans délai toute détérioration, perte ou vol, et à les restituer au chef de centre à la fin de mon engagement ou sur demande.`,
+ cols=[['N°',d=>esc(eq(d).num)],['Désignation',d=>esc([eq(d).desig,eq(d).marque,eq(d).modele].filter(Boolean).join(' – '))],['Taille',d=>esc(d.taille)],['Qté',d=>d.qte||1],[kind==='retour'?'État au retour':'État',d=>esc(kind==='retour'?d.etatRetour:d.etat)],[kind==='retour'?'Date de restitution':'Date de remise',d=>fd(kind==='retour'?d.retour:d.date)],['Observations',d=>esc(kind==='retour'?d.obsRetour:d.obs)]];
+ function eq(d){return E(d.epi)||{}}
+ const tl=p.tailles||{},tt=Object.keys(TL).filter(k=>tl[k]).map(k=>TL[k]+' '+esc(tl[k])).join(' • ');
+ dlg('Décharge – '+nomP(p),`<div style="text-align:center;margin-bottom:12px"><div style="font-size:13px;color:#5d6a82">${esc(CN())}</div><h2 style="margin:2px 0;font-size:19px">${esc(titre.toUpperCase())}</h2></div>`+dl([['Agent',esc(p.nom.toUpperCase()+' '+p.prenom)],['Grade / statut',esc([p.grade,p.statut].filter(Boolean).join(' – '))],['Fonction',esc(p.fonction)],['Tailles',tt]])+tbl(cols,ds)+`<p style="margin:14px 0">${txt}</p><p>Fait à ${esc(CC())}, le ${fd(today())}.</p><div style="display:flex;gap:30px;margin-top:8px"><div style="flex:1;border:1px solid #aab4c6;border-radius:5px;padding:8px 10px;height:110px">L’agent<br><span class="mu" style="font-size:13px">(nom, mention « lu et approuvé », signature)</span></div><div style="flex:1;border:1px solid #aab4c6;border-radius:5px;padding:8px 10px;height:110px">Le chef de centre<br><span class="mu" style="font-size:13px">(nom, signature, cachet)</span></div></div><div class="ft np"><button class="btn g" data-act="print-d">Imprimer</button><button class="btn" data-act="close">Fermer</button></div>`)}
+
+/* 9. Remise groupée à partir d'une dotation type */
+function formGrp(aid){
+ const ags=DB.personnel.filter(p=>p.actif).sort((a,b)=>nomP(a).localeCompare(nomP(b),'fr'));
+ if(!ags.length)return alert('Aucun agent actif. Créez d’abord un agent dans Personnel.');
+ if(!DB.meta.types.length)return alert('Aucune dotation type définie. Créez d’abord un profil dans « Dotations types ».');
+ const a0=ags.find(p=>p.id===aid)||ags[0];
+ form('Remise groupée d’EPI',fld('Agent','agent',a0.id,'select',{opts:ags.map(p=>[p.id,nomP(p)]),req:1})+fld('Profil de dotation','profil','','select',{opts:DB.meta.types.map(t=>[t.id,t.nom]),req:1})+fld('Date de remise','date',today(),'date',{req:1})+'<div class="w" id="grp"></div>'+fld('Observations (appliquées à toutes les lignes)','obs','','area',{w:'w'}),o=>{
+  const f=$('#fm'),p=P(o.agent);if(!p)return 'Agent introuvable.';
+  const sel=[],vus=new Set();
+  for(const el of f.elements){if(!el.name||!el.name.startsWith('e_')||!el.value)continue;const li=el.name.split('_')[1],e=E(el.value);if(!e)continue;
+   if(vus.has(e.id))return 'Le même équipement est sélectionné deux fois : '+e.num+'.';vus.add(e.id);
+   let q=1;if(e.lot){q=parseInt(o['q_'+li],10)||0;if(q<1)continue;if(q>dispo(e))return 'Quantité trop élevée pour « '+e.desig+' » : '+dispo(e)+' disponible(s).'}else if(dispo(e)<1)return e.num+' n’est plus disponible.';
+   sel.push({e,q})}
+  if(!sel.length)return 'Sélectionnez au moins un équipement à remettre.';
+  const ids=[];sel.forEach(({e,q})=>{const id=uid();ids.push(id);DB.dotations.push({id,agent:p.id,epi:e.id,date:o.date,taille:e.taille,etat:e.etat,qte:q,obs:o.obs,retour:'',etatRetour:'',obsRetour:''});logJ('Remise',e,{agent:p.id,qte:q,date:o.date,detail:'Remise groupée – taille '+(e.taille||'—')+' – état : '+e.etat})});
+  save();NOTE='Remise groupée enregistrée : '+sel.length+' équipement(s) remis à '+nomP(p)+'. La fiche de décharge s’ouvre pour impression.';
+  setTimeout(()=>decharge('remise',p.id,ids),80)},'Enregistrer la remise');
+ const f=$('#fm'),tk=e=>/tee.?shirt/i.test(e.desig)?'teeshirt':TCAT[e.cat],
+ draw=()=>{const ag=P(f.elements.agent.value),tid=f.elements.profil.value,ty=DB.meta.types.find(x=>x.id===tid),ck=dtCheck(ag,tid),
+  sz=e=>{const k=tk(e),t=k&&(ag.tailles||{})[k];return t?(norm(t)===norm(e.taille)?1:-1):0},
+  rk=e=>e.etat==='Neuf'?0:1;let k=0;
+  const rows=ck.map((l,li)=>{
+   if(!l.miss)return `<tr><td>${esc(l.desig)}</td><td>${l.qte}</td><td>${l.have}</td><td><span class="b ok">Déjà conforme</span></td></tr>`;
+   const cd=DB.epi.filter(e=>dispo(e)>0&&(!l.cat||e.cat===l.cat)&&dm(e.desig,l.desig)).sort((a,b)=>sz(b)-sz(a)||rk(a)-rk(b)||byNum(a,b)),ind=cd.filter(e=>!e.lot),lots=cd.filter(e=>e.lot);
+   const lb=e=>esc(e.num+' – '+(e.taille?'taille '+e.taille:'taille —')+' – '+e.etat+(e.lot?' – '+dispo(e)+' disp.':'')+(sz(e)===-1?' ⚠ taille différente de l’agent':sz(e)===1?' ✓ taille de l’agent':''));
+   let c='';
+   if(ind.length||!lots.length){for(let i=0;i<l.miss;i++){c+=ind.length?`<div style="margin:2px 0"><select name="e_${li}_${i}"><option value="">— Ne pas remettre —</option>${ind.map((e,j)=>`<option value="${e.id}" ${j===i?'selected':''}>${lb(e)}</option>`).join('')}</select></div>`:''}
+    if(ind.length<l.miss)c+=`<div style="color:#9b1420;font-weight:600">Stock insuffisant : ${ind.length} disponible(s) pour ${l.miss} à remettre.</div>`}
+   else{c=`<select name="e_${li}_0"><option value="">— Ne pas remettre —</option>${lots.map((e,j)=>`<option value="${e.id}" ${j===0?'selected':''}>${lb(e)}</option>`).join('')}</select> quantité <input type="number" name="q_${li}" min="0" value="${Math.min(l.miss,dispo(lots[0]))}" style="width:70px">`}
+   return `<tr><td>${esc(l.desig)}</td><td>${l.qte}</td><td>${l.have}</td><td>${c}</td></tr>`});
+  $('#grp').innerHTML=ty?(ck.some(l=>l.miss>0)?'<p class="mu">Seuls les équipements manquants par rapport au profil sont proposés. Les équipements sont présélectionnés selon la taille de l’agent, en privilégiant les neufs.</p>':'<p><b>Cet agent détient déjà toute la dotation du profil « '+esc(ty.nom)+' ».</b></p>')+tbl2(rows):''};
+ function tbl2(r){return `<div style="overflow:auto"><table><thead><tr><th>Désignation</th><th>Prévu</th><th>Détenu</th><th>À remettre</th></tr></thead><tbody>${r.join('')}</tbody></table></div>`}
+ f.elements.profil.value=a0.profil&&DB.meta.types.some(x=>x.id===a0.profil)?a0.profil:DB.meta.types[0].id;
+ f.elements.agent.onchange=()=>{const ag=P(f.elements.agent.value);if(ag.profil&&DB.meta.types.some(x=>x.id===ag.profil))f.elements.profil.value=ag.profil;draw()};
+ f.elements.profil.onchange=draw;draw()}
+
+/* ===== Modules 2 : code d'accès, échéances, entretien, commandes ===== */
+const ENT_T=['Lavage','Réparation','Révision / contrôle fabricant','Décontamination','Autre'],
+p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),
+addM=(s,m)=>{if(!s)return '';const x=new Date(s+'T00:00:00');if(isNaN(x))return '';x.setMonth(x.getMonth()+m);return ymd(x)},
+dleft=s=>Math.round((new Date(s+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5),
+eolDate=e=>e.vieAns&&(e.miseService||e.achat)?addM(e.miseService||e.achat,Math.round(+e.vieAns*12)):'',
+ctrlDate=e=>e.ctrlMois&&(e.dernierCtrl||e.miseService||e.achat)?addM(e.dernierCtrl||e.miseService||e.achat,+e.ctrlMois):'';
+
+/* ---- Code d'accès (verrouillage de l'écran) ---- */
+const sha256=(()=>{const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+ return by=>{const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]),l=by.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(by);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l/536870912));const W=new Uint32Array(64);
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+W[i-7]+(((b>>>17)|(b<<15))^((b>>>19)|(b<<13))^(b>>>10)))>>>0}
+   let[a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&f)^(~e&g))+K[i]+W[i])>>>0,t2=((((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&b)^(a&c)^(b&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+   H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h}
+  const out=new Uint8Array(32),ov=new DataView(out.buffer);H.forEach((v,i)=>ov.setUint32(i*4,v));return out}})(),
+utf8=s=>Uint8Array.from(unescape(encodeURIComponent(s)),c=>c.charCodeAt(0)),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(''),
+rnd=n=>{const a=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);return a},
+normRec=s=>String(s).replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+function pwh(pw,salt){let h=sha256(utf8(salt+'|'+pw));const sb=utf8(salt);for(let i=0;i<20000;i++){const m=new Uint8Array(32+sb.length);m.set(h);m.set(sb,32);h=sha256(m)}return hex(h)}
+function chkPwd(pw){const p=DB.meta.pwd;if(!p)return 'ok';if(pwh(pw,p.s)===p.h)return 'ok';if(p.rh&&pwh(normRec(pw),p.s)===p.rh)return 'rec';return ''}
+const needLock=()=>{if(!DB.meta||!DB.meta.pwd)return false;try{return sessionStorage.getItem('epi_u_'+KEY)!=='1'}catch(e){return true}};
+function showLock(){if($('#lock'))return;
+ document.body.insertAdjacentHTML('beforeend','<div id="lock" class="np" style="position:fixed;inset:0;z-index:1000;background:#0f1d3a;display:flex;align-items:center;justify-content:center"><form id="lf" style="background:#fff;border-radius:10px;padding:26px 28px;width:min(380px,92vw)"><h2 style="margin:0 0 4px">Gestion des EPI</h2><p style="margin:0 0 14px;color:#5d6a82">'+CN()+' – saisissez le code d’accès.</p><input type="password" id="lp" autocomplete="off" style="width:100%;padding:10px;font-size:16px;box-sizing:border-box"><div id="le" style="color:#b3202e;min-height:22px;margin:8px 0"></div><button class="btn" style="width:100%">Ouvrir</button><p style="font-size:13px;color:#5d6a82;margin:12px 0 0">Code oublié ? Saisissez ici votre <b>code de secours</b>.</p></form></div>');
+ const f=$('#lf'),i=$('#lp'),er=$('#le');let bad=0,until=0;
+ f.onsubmit=ev=>{ev.preventDefault();if(Date.now()<until){er.textContent='Trop d’essais : patientez quelques secondes.';return}
+  const r=chkPwd(i.value);if(!r){bad++;i.value='';er.textContent='Code incorrect.';if(bad>=5){until=Date.now()+30000;bad=0;er.textContent='Code incorrect. Patientez 30 secondes.'}return}
+  try{sessionStorage.setItem('epi_u_'+KEY,'1')}catch(x){}$('#lock').remove();idle();if(r==='rec')setTimeout(()=>formPwd(true),50)};
+ setTimeout(()=>i.focus(),50)}
+let IT=0;function idle(){clearTimeout(IT);if(DB.meta&&DB.meta.pwd)IT=setTimeout(()=>{try{sessionStorage.removeItem('epi_u_'+KEY)}catch(e){}try{shut()}catch(e){}showLock()},600000)}
+['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(!$('#lock'))idle()},{passive:true}));
+function formPwd(reset){const has=!!DB.meta.pwd&&!reset;
+ form(has?'Changer le code d’accès':'Définir un code d’accès',(has?fld('Code actuel','old','','password',{req:1,w:'w'}):'')+fld('Nouveau code (4 caractères minimum)','n1','','password',{req:1,w:'w'})+fld('Confirmer le nouveau code','n2','','password',{req:1,w:'w'}),o=>{
+  if(has&&chkPwd(o.old)!=='ok')return 'Code actuel incorrect.';
+  if((o.n1||'').length<4)return 'Le code doit contenir au moins 4 caractères.';if(o.n1!==o.n2)return 'Les deux saisies ne correspondent pas.';
+  const s=hex(rnd(8)),rk=[...rnd(12)].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+  DB.meta.pwd={s,h:pwh(o.n1,s),rh:pwh(rk,s)};try{sessionStorage.setItem('epi_u_'+KEY,'1')}catch(x){}save();idle();
+  const rkf=rk.match(/.{4}/g).join('-');
+  setTimeout(()=>dlg('Code de secours','<p>Votre code d’accès est enregistré. Voici votre <b>code de secours</b>, à utiliser si vous oubliez le code :</p><p style="font-size:26px;letter-spacing:2px;text-align:center;font-weight:700;margin:14px 0">'+rkf+'</p><p style="color:#9b1420"><b>Notez-le maintenant et conservez-le séparément du logiciel.</b> Il ne sera plus jamais affiché. Sans le code ni le code de secours, l’accès au logiciel est impossible.</p><div class="ft np"><button class="btn g" data-act="print-d">Imprimer</button><button class="btn" data-act="close">J’ai noté le code</button></div>'),80)},'Enregistrer le code')}
+function formPwdDel(){form('Supprimer le code d’accès',fld('Code actuel','old','','password',{req:1,w:'w'}),o=>{if(chkPwd(o.old)!=='ok')return 'Code incorrect.';delete DB.meta.pwd;clearTimeout(IT);save()},'Supprimer le code')}
+
+/* ---- Échéances : fin de vie et contrôles ---- */
+function vieRows(){return DB.epi.filter(e=>e.etat!=='Réformé').map(e=>{const f=eolDate(e),c=ctrlDate(e);if(!f&&!c)return null;const jf=f?dleft(f):null,jc=c?dleft(c):null,lf=jf===null?0:jf<0?2:jf<=180?1:0,lc=jc===null?0:jc<0?2:jc<=30?1:0;
+ return{id:e.id,e,f,c,jf,jc,lf,lc,lvl:Math.max(lf,lc),j:Math.min(jf===null?1e9:jf,jc===null?1e9:jc),who:out(e).length?(e.lot?out(e).length+' agent(s)':nomP(P(out(e)[0].agent))):'En stock'}}).filter(Boolean)}
+const bdg=(l,j)=>l===2?`<span class="b ko">dépassé de ${-j} j</span>`:l===1?`<span class="b wa">dans ${j} j</span>`:'';
+C.vie=[['N°',r=>`<b>${esc(r.e.num)}</b>`],['Désignation',r=>esc(r.e.desig+(r.e.taille?' – '+r.e.taille:''))],['Détenteur',r=>esc(r.who)],['Fin de vie',r=>r.f?fd(r.f)+' '+bdg(r.lf,r.jf):'—'],['Prochain contrôle',r=>r.c?fd(r.c)+' '+bdg(r.lc,r.jc):'—'],['Dernier contrôle',r=>fd(r.e.dernierCtrl)||'—']];
+X.vie=[['N°',r=>r.e.num],['Désignation',r=>r.e.desig],['Taille',r=>r.e.taille],['Détenteur',r=>r.who],['Fin de vie',r=>r.f],['Prochain contrôle',r=>r.c],['Dernier contrôle',r=>r.e.dernierCtrl]];
+F.vie={q:'',sit:''};M.vie=(q,r)=>hit(q,r.e.num,r.e.desig,r.e.taille,r.who);
+R.vie=()=>vieRows().filter(r=>M.vie(F.vie.q,r)&&(!F.vie.sit||(F.vie.sit==='Échéance dépassée'?r.lvl===2:r.lvl===1))).sort((a,b)=>b.lvl-a.lvl||a.j-b.j);
+A.vie=r=>bt('ctrl','epi',r.id,'Contrôle')+bt('ref','epi',r.id,'Réformer','r');
+VW.vie=()=>list('Échéances : fin de vie et contrôles','vie','Enregistrer un contrôle','Rechercher…',[sel('vie','sit','Toutes les situations',['Échéance dépassée','À échéance prochaine'])])+'<p class="mu">Alerte « prochaine » : fin de vie dans moins de 180 jours ou contrôle dans moins de 30 jours. Les équipements sans durée de vie ni périodicité de contrôle ne figurent pas ici : renseignez ces champs dans la fiche équipement (Modifier) ou à la réception. Les durées sont celles que vous fixez, d’après les notices des fabricants et vos consignes.</p>';
+function formCtrl(id){const eq=DB.epi.filter(e=>e.etat!=='Réformé').sort(byNum);if(!eq.length)return alert('Aucun équipement enregistré.');
+ form('Enregistrer un contrôle',fld('Équipement','epi',id||eq[0].id,'select',{opts:eq.map(e=>[e.id,e.num+' – '+e.desig+(e.taille?' ('+e.taille+')':'')]),w:'w',req:1})+fld('Date du contrôle','date',today(),'date',{req:1})+fld('Résultat','res','Conforme','select',{opts:['Conforme','Non conforme – à vérifier','À réformer']})+fld('Observations','obs','','area',{w:'w'}),o=>{
+  const e=E(o.epi);if(!e)return 'Équipement introuvable.';if(o.date>today())return 'La date du contrôle ne peut pas être dans le futur.';
+  e.dernierCtrl=o.date;if(o.res.startsWith('Non conforme')&&!e.lot)e.etat='À vérifier';
+  logJ('Contrôle',e,{date:o.date,detail:o.res+(o.obs?' – '+o.obs:'')});
+  NOTE='Contrôle enregistré : '+e.num+' – '+o.res+(o.res==='À réformer'?'. Utilisez le bouton « Réformer » pour enregistrer la réforme.':'')+'.';save()},'Enregistrer le contrôle')}
+
+/* ---- Entretien et réparations ---- */
+const eqE=x=>E(x.epi);
+C.ent=[['Début',x=>fd(x.date)],['Équipement',x=>eqE(x)?esc(eqE(x).num+' – '+eqE(x).desig):'(supprimé)'],['Type',x=>esc(x.type)],['Prestataire / lieu',x=>esc(x.lieu)],['Retour prévu',x=>x.prevu?fd(x.prevu)+(x.statut==='En cours'&&x.prevu<today()?' <span class="b ko">en retard</span>':''):'—'],['Retour réel',x=>fd(x.retour)||'—'],['Coût',x=>x.cout===''||x.cout===undefined?'—':x.cout+' €'],['Statut',x=>x.statut==='En cours'?'<span class="b wa">En cours</span>':'<span class="b ok">Terminé</span>'],['Observations',x=>esc(x.obs)]];
+X.ent=[['Début',x=>x.date],['N° équipement',x=>(eqE(x)||{}).num],['Désignation',x=>(eqE(x)||{}).desig],['Type',x=>x.type],['Prestataire / lieu',x=>x.lieu],['Retour prévu',x=>x.prevu],['Retour réel',x=>x.retour],['Coût (€)',x=>x.cout],['Statut',x=>x.statut],['Observations',x=>x.obs]];
+F.ent={q:'',st:''};M.ent=(q,x)=>hit(q,(eqE(x)||{}).num,(eqE(x)||{}).desig,x.type,x.lieu,x.obs);
+R.ent=()=>DB.entretiens.filter(x=>M.ent(F.ent.q,x)&&(!F.ent.st||(F.ent.st==='En retard'?x.statut==='En cours'&&x.prevu&&x.prevu<today():x.statut===F.ent.st))).sort((a,b)=>b.date.localeCompare(a.date));
+A.ent=x=>x.statut==='En cours'?bt('entend','ent',x.id,'Clôturer'):'';
+VW.ent=()=>list('Entretien et réparations','ent','Nouvelle intervention','Rechercher…',[sel('ent','st','Tous les statuts',['En cours','Terminé','En retard'])])+'<p class="mu">Suivi des lavages, réparations et révisions des équipements individuels. Pendant une intervention, l’équipement peut être mis « Indisponible » (retiré du stock disponible) puis remis en service à la clôture.</p>';
+function formEnt(){const eq=DB.epi.filter(e=>!e.lot&&e.etat!=='Réformé'&&!DB.entretiens.some(x=>x.epi===e.id&&x.statut==='En cours')).sort(byNum);
+ if(!eq.length)return alert('Aucun équipement individuel disponible pour une intervention (les articles en lot ne sont pas suivis ici).');
+ form('Nouvelle intervention d’entretien',fld('Équipement','epi',eq[0].id,'select',{opts:eq.map(e=>[e.id,e.num+' – '+e.desig+(e.taille?' ('+e.taille+')':'')]),w:'w',req:1})+fld('Type d’intervention','type',ENT_T[0],'select',{opts:ENT_T})+fld('Date de début','date',today(),'date',{req:1})+fld('Prestataire / lieu','lieu')+fld('Retour prévu','prevu','','date')+fld('Coût (€, facultatif)','cout','','number',{min:0})+'<label class="f w"><input type="checkbox" name="indispo" checked style="width:auto"> Mettre l’équipement « Indisponible » pendant l’intervention (retiré des attributions et du stock disponible)</label>'+fld('Observations','obs','','area',{w:'w'}),o=>{
+  const e=E(o.epi);if(!e)return 'Équipement introuvable.';const ind=o.indispo==='on';
+  if(ind&&out(e).length)return 'Cet équipement est attribué à '+nomP(P(out(e)[0].agent))+' : enregistrez d’abord sa restitution (menu Dotations).';
+  if(o.prevu&&o.prevu<o.date)return 'Le retour prévu ne peut pas précéder la date de début.';
+  DB.entretiens.push({id:uid(),epi:e.id,type:o.type,date:o.date,lieu:o.lieu,prevu:o.prevu,retour:'',statut:'En cours',indispo:ind,etatAvant:e.etat,cout:o.cout!==''?+o.cout:'',obs:o.obs});
+  if(ind)e.etat='Indisponible';
+  logJ('Entretien',e,{date:o.date,detail:o.type+' – début'+(o.lieu?' – '+o.lieu:'')});NOTE='Intervention enregistrée pour '+e.num+'.';save()},'Enregistrer l’intervention')}
+function formEntEnd(id){const x=DB.entretiens.find(y=>y.id===id);if(!x)return;const e=E(x.epi);
+ form('Clôturer l’intervention'+(e?' – '+e.num:''),fld('Date de retour','retour',today(),'date',{req:1})+fld('État de l’équipement au retour','etat',x.etatAvant&&USABLE.includes(x.etatAvant)?x.etatAvant:'Bon état','select',{opts:ETATS.filter(z=>z!=='Réformé')})+fld('Coût final (€)','cout',x.cout===''||x.cout===undefined?'':String(x.cout),'number',{min:0})+fld('Observations','obs','','area',{w:'w'}),o=>{
+  if(o.retour<x.date)return 'La date de retour ne peut pas précéder le début.';
+  x.retour=o.retour;x.statut='Terminé';x.cout=o.cout!==''?+o.cout:'';x.obs=[x.obs,o.obs].filter(Boolean).join(' | ');
+  if(e&&!e.lot)e.etat=o.etat;
+  logJ('Entretien',e,{date:o.retour,detail:x.type+' terminé – état : '+o.etat+(x.cout!==''?' – '+x.cout+' €':'')});save()},'Clôturer')}
+
+/* ---- Besoins à commander ---- */
+function cmdData(){const need={};
+ DB.personnel.filter(p=>p.actif&&p.profil).forEach(p=>dtCheck(p).forEach(l=>{if(l.miss>0){const k=/tee.?shirt/i.test(l.desig)?'teeshirt':TCAT[l.cat],sz=(k&&(p.tailles||{})[k])||'',key=l.cat+'|'+l.desig+'|'+sz;const n=need[key]=need[key]||{cat:l.cat,desig:l.desig,taille:sz,n:0};n.n+=l.miss}}));
+ const A=Object.values(need).map(x=>{const dis=sum(DB.epi.filter(e=>dispo(e)>0&&(!x.cat||e.cat===x.cat)&&dm(e.desig,x.desig)&&(!x.taille||norm(e.taille)===norm(x.taille))),e=>dispo(e));return{...x,dis,cmd:Math.max(0,x.n-dis)}}).sort((a,b)=>b.cmd-a.cmd||(a.cat+a.desig).localeCompare(b.cat+b.desig,'fr'));
+ const B=stockRows().filter(r=>r.seuil!==''&&r.dis<r.seuil).map(r=>({cat:r.cat,desig:r.desig,taille:r.taille,seuil:r.seuil,dis:r.dis,cmd:r.seuil-r.dis}));
+ const lim=addM(today(),12),g={};DB.epi.forEach(e=>{if(e.etat==='Réformé')return;const f=eolDate(e);if(!f||f>lim)return;const k=SK(e),q=e.lot?(+e.qte||0):1,x=g[k]=g[k]||{cat:e.cat,desig:e.desig,taille:e.taille||'',n:0,pl:f};x.n+=q;if(f<x.pl)x.pl=f});
+ return{A,B,Cc:Object.values(g).sort((a,b)=>a.pl.localeCompare(b.pl))}}
+VW.cmd=()=>{const{A,B,Cc}=cmdData(),t=(c,r)=>r.length?tbl(c,r):'<p class="mu">Rien à signaler.</p>',tot=sum(A,x=>x.cmd)+sum(B,x=>x.cmd)+sum(Cc,x=>x.n);
+ return `<h2>Besoins à commander</h2><p class="mu">Liste calculée automatiquement le ${fd(today())} à partir des dotations types, des seuils de stock et des durées de vie. Les trois tableaux répondent à des besoins différents et peuvent se recouper : à arbitrer avant la commande.</p><div class="bar np"><button class="btn" data-act="print">Imprimer</button><button class="btn g" data-act="cmd-csv">Exporter (Excel / CSV)</button></div>`
+ +'<h3>1. Pour compléter les dotations des agents</h3>'+t([['Catégorie',x=>esc(x.cat)],['Désignation',x=>esc(x.desig)],['Taille',x=>esc(x.taille||'à préciser')],['Manquants',x=>x.n],['En stock',x=>x.dis],['À commander',x=>x.cmd?`<b>${x.cmd}</b>`:'<span class="b ok">couvert par le stock</span>']],A)
+ +'<h3>2. Pour reconstituer les seuils de stock</h3>'+t([['Catégorie',x=>esc(x.cat)],['Désignation',x=>esc(x.desig)],['Taille',x=>esc(x.taille)],['Seuil',x=>x.seuil],['Disponibles',x=>x.dis],['À commander',x=>`<b>${x.cmd}</b>`]],B)
+ +'<h3>3. Remplacements à prévoir (fin de vie dépassée ou dans les 12 mois)</h3>'+t([['Catégorie',x=>esc(x.cat)],['Désignation',x=>esc(x.desig)],['Taille',x=>esc(x.taille)],['Quantité',x=>`<b>${x.n}</b>`],['Échéance la plus proche',x=>fd(x.pl)+(x.pl<today()?' <span class="b ko">dépassée</span>':'')]],Cc)
+ +(tot?'':'<p><b>Aucun besoin détecté pour le moment.</b></p>')};
+function cmdCsv(){const{A,B,Cc}=cmdData(),c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Motif','Catégorie','Désignation','Taille','Besoin','En stock','À commander']];
+ A.forEach(x=>rows.push(['Compléter les dotations',x.cat,x.desig,x.taille||'à préciser',x.n,x.dis,x.cmd]));B.forEach(x=>rows.push(['Reconstituer le seuil de stock',x.cat,x.desig,x.taille,x.seuil,x.dis,x.cmd]));Cc.forEach(x=>rows.push(['Remplacement (fin de vie ≤ 12 mois)',x.cat,x.desig,x.taille,x.n,'',x.n]));
+ dl_('besoins-a-commander-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(c).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
+function XB(id,t,k){return{pwd:()=>formPwd(false),'pwd-del':formPwdDel,ctrl:()=>formCtrl(id),entend:()=>formEntEnd(id),'cmd-csv':cmdCsv}}
+
+/* Actions des nouveaux modules */
+const XA=(id,t,k)=>({...XB(id,t,k),portable,recep:formRec,grp:()=>formGrp(t==='pers'?id:''),ref:()=>formRef(id),
+ seuil:()=>{const r=stockRows().find(x=>x.k===id);if(!r)return;const v=prompt('Stock minimum pour « '+r.desig+(r.taille?' – taille '+r.taille:'')+' » : nombre d’articles disponibles en dessous duquel une alerte s’affiche.\nLaissez vide pour supprimer le seuil :',r.seuil===''?'':r.seuil);if(v===null)return;if(v.trim()===''){delete DB.meta.seuils[id]}else{const n=parseInt(v,10);if(!(n>=0))return alert('Nombre invalide.');DB.meta.seuils[id]=n}save();render()},
+ 'pt-start':()=>{DB.meta.pointage={id:uid(),date:today(),items:{}};save();render()},
+ 'pt-all':()=>{const rows=R.pointage().filter(e=>{const v=pv(e);return v===undefined||v===''});if(!rows.length)return alert('Toutes les lignes affichées sont déjà pointées.');if(!confirm('Marquer conformes les '+rows.length+' ligne(s) affichées non encore pointées ?\nVous corrigez ensuite uniquement les écarts constatés.'))return;rows.forEach(e=>{DB.meta.pointage.items[e.id]=e.lot?String(theo(e)):'p'});save();render()},
+ 'pt-cancel':()=>{if(confirm('Abandonner ce pointage ? Les saisies seront perdues.')){DB.meta.pointage=null;save();render()}},
+ 'pt-apply':()=>ptEnd(true),'pt-close':()=>ptEnd(false),'pt-view':()=>ptView(id),
+ dech:()=>{if(t==='pers')decharge('situation',id,DB.dotations.filter(d=>d.agent===id&&!d.retour).map(d=>d.id));else{const d=DB.dotations.find(x=>x.id===id);if(d)decharge(d.retour?'retour':'remise',d.agent,[d.id])}},
+ 'tp-add':()=>formT(''),'tp-edit':()=>formT(id),
+ 'tp-del':()=>{const x=DB.meta.types.find(y=>y.id===id);if(x&&confirm('Supprimer le profil « '+x.nom+' » ? Les agents concernés n’auront plus de dotation type.')){DB.meta.types=DB.meta.types.filter(y=>y.id!==id);DB.personnel.forEach(p=>{if(p.profil===id)p.profil=''});save();render()}},
+ 'tpl-add':()=>formTL(id),
+ 'tpl-del':()=>{const x=DB.meta.types.find(y=>y.id===t);if(x){x.lignes.splice(+id,1);save();render()}}});
+
+function render(){ens();stat();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(view==='find'?prev:view)));
+ {const m=DB.meta,ag=m.lastBackup?Math.floor((Date.now()-new Date(m.lastBackup))/864e5):null,nb=document.querySelector('nav [data-go=save]');if(nb)nb.classList.toggle('warn',(m.changes||0)>0&&(ag===null||ag>=7))}
+ $('#pd').textContent=new Date().toLocaleDateString('fr-FR');$('#v').innerHTML=(NOTE?`<div class="al" style="background:#e3f4ea;border-color:#8fcaa6;border-left-color:#1f7a45">${esc(NOTE)}</div>`:'')+VW[view]();NOTE='';if(R[view])fill()}
+/* ---------- Formulaires ---------- */
+const shut=()=>$('#dlg').close();
+function dlg(t,h){$('#dt').textContent=t;$('#dc').innerHTML=h;$('#dlg').showModal()}
+const fld=(l,n,v='',t='text',o={})=>`<label class="f ${o.w||''}">${l}${o.req?' *':''}${t==='select'?`<select name="${n}" ${o.req?'required':''}>${(o.opts||[]).map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`}).join('')}</select>`:t==='area'?`<textarea name="${n}" rows="2">${esc(v)}</textarea>`:`<input name="${n}" type="${t}" value="${esc(v)}" ${o.req?'required':''} ${o.list?`list="${o.list}"`:''} ${o.min!=null?`min="${o.min}"`:''}>`}</label>`;
+function form(t,fields,onSave,ok='Enregistrer'){dlg(t,`<form id="fm"><div class="g2">${fields}</div><div class="er" id="er"></div><div class="ft"><button type="button" class="btn g" data-act="close">Annuler</button><button class="btn">${ok}</button></div></form>`);
+ $('#fm').onsubmit=ev=>{ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target));for(const k in o)o[k]=String(o[k]).trim();const r=onSave(o);if(r)$('#er').textContent=r;else{shut();render()}}}
+function formP(id){const p=P(id)||{nom:'',prenom:'',grade:'',statut:'SPV',fonction:'',actif:true,obs:''};
+ form(id?'Modifier un agent':'Nouvel agent',fld('Nom','nom',p.nom,'text',{req:1})+fld('Prénom','prenom',p.prenom,'text',{req:1})+fld('Grade','grade',p.grade,'text',{list:'gr'})+fld('Statut','statut',p.statut,'select',{opts:['SPV','SPP']})+fld('Fonction','fonction',p.fonction)+fld('Dotation type (profil)','profil',p.profil||'','select',{opts:[['','— Aucune —'],...DB.meta.types.map(t=>[t.id,t.nom])]})+'<h3 style="grid-column:1/-1;margin:6px 0 0">Tailles de l’agent</h3>'+Object.keys(TL).map(k=>fld('Taille – '+TL[k].toLowerCase(),'t_'+k,(p.tailles||{})[k])).join('')+fld('Statut dans l’effectif','actif',p.actif?'1':'0','select',{opts:[['1','Actif'],['0','Inactif']]})+fld('Observations','obs',p.obs,'area',{w:'w'}),o=>{
+ if(DB.personnel.some(x=>x.id!==id&&norm(x.nom+x.prenom)===norm(o.nom+o.prenom)))return 'Un agent avec ce nom et ce prénom existe déjà (ajoutez une précision au prénom en cas d’homonyme).';
+ if(o.actif==='0'&&id&&DB.dotations.some(d=>d.agent===id&&!d.retour))return 'Cet agent a encore des EPI en cours : enregistrez d’abord leur restitution (menu Dotations).';
+ const r={nom:o.nom,prenom:o.prenom,grade:o.grade,statut:o.statut,fonction:o.fonction,actif:o.actif==='1',obs:o.obs,profil:o.profil||'',tailles:Object.fromEntries(Object.keys(TL).map(k=>[k,o['t_'+k]||'']))};
+ if(id)Object.assign(p,r);else DB.personnel.push({id:uid(),...r});save()})}
+function formE(id){const e=E(id)||{cat:'Casques',num:'',desig:'',marque:'',modele:'',taille:'',serie:'',lot:false,qte:'',etat:'Neuf',empl:'',achat:'',obs:''},used=!!id&&DB.dotations.some(d=>d.epi===id);
+ form(id?'Modifier un équipement':'Nouvel équipement',fld('Catégorie','cat',e.cat,'select',{opts:Object.keys(CATS)})+fld('Numéro d’identification (unique)','num',e.num||nextNum(e.cat),'text',{req:1})+fld('Désignation','desig',e.desig,'text',{req:1,w:'w',list:'dd'})+fld('Marque','marque',e.marque)+fld('Modèle','modele',e.modele)+fld('Taille','taille',e.taille)+fld('Numéro de série (si disponible)','serie',e.serie)+`<label class="f w"><input type="checkbox" name="lot" style="width:auto" ${e.lot?'checked':''} ${used?'disabled':''}> Article suivi en lot (quantité) — réservé aux petits articles non individualisés${used?' (non modifiable : des dotations existent)':''}</label>`+fld('Quantité (lot uniquement)','qte',String(e.qte),'number',{min:0})+fld('État','etat',e.etat,'select',{opts:ETATS.filter(x=>x!=='Réformé'||e.etat==='Réformé')})+fld('Emplacement de stockage','empl',e.empl)+fld('Date d’achat ou de réception','achat',e.achat,'date')+fld('Mise en service','miseService',e.miseService||'','date')+fld('Durée de vie (années, facultatif)','vieAns',e.vieAns||'','number',{min:0})+fld('Périodicité du contrôle (mois, facultatif)','ctrlMois',e.ctrlMois||'','number',{min:0})+fld('Dernier contrôle','dernierCtrl',e.dernierCtrl||'','date')+fld('Observations','obs',e.obs,'area',{w:'w'}),o=>{
+ const lot=used?e.lot:o.lot==='on',q=lot?parseInt(o.qte,10):'';
+ if(DB.epi.some(x=>x.id!==id&&norm(x.num)===norm(o.num)))return 'Ce numéro d’identification existe déjà.';
+ if(o.serie&&DB.epi.some(x=>x.id!==id&&norm(x.serie)===norm(o.serie)))return 'Ce numéro de série est déjà enregistré sur un autre équipement.';
+ if(lot&&!(q>=0))return 'Indiquez la quantité du lot.';
+ if(lot&&id&&q<outQty(e))return `La quantité ne peut pas être inférieure aux ${outQty(e)} article(s) déjà attribué(s).`;
+ {const c=o.cat,dz=o.desig;if(dz&&![...(DESIG[c]||[]),...((DB.meta.desig&&DB.meta.desig[c])||[])].some(x=>x.toLowerCase()===dz.toLowerCase())){DB.meta.desig=DB.meta.desig||{};(DB.meta.desig[c]=DB.meta.desig[c]||[]).push(dz)}}
+ const r={cat:o.cat,num:o.num,desig:o.desig,marque:o.marque,modele:o.modele,taille:o.taille,serie:o.serie,lot,qte:q,etat:o.etat,empl:o.empl,achat:o.achat,miseService:o.miseService,vieAns:o.vieAns?+o.vieAns:'',ctrlMois:o.ctrlMois?+o.ctrlMois:'',dernierCtrl:o.dernierCtrl,obs:o.obs};
+ if(id){const oe=e.etat,oq=e.qte;Object.assign(e,r);if(oe!==e.etat)logJ('Modification',e,{detail:'État : '+oe+' → '+e.etat});if(String(oq)!==String(e.qte))logJ('Modification',e,{qte:e.qte,detail:'Quantité du lot : '+oq+' → '+e.qte})}else{const ne={id:uid(),...r};DB.epi.push(ne);logJ('Création',ne,{qte:lot?q:1,detail:'Fiche créée manuellement'})}save()});
+ const f=$('#fm'),tg=()=>{f.elements.qte.disabled=!(used?e.lot:f.elements.lot.checked)};tg();f.elements.lot.onchange=tg;{let dd=$('#dd');if(!dd){dd=document.createElement('datalist');dd.id='dd';document.body.appendChild(dd)}
+const cu=c=>(DB.meta.desig&&DB.meta.desig[c])||[],lw=x=>String(x).trim().toLowerCase(),
+ud=()=>{dd.innerHTML=[...(DESIG[f.elements.cat.value]||[]),...cu(f.elements.cat.value)].map(x=>`<option value="${esc(x)}">`).join('');rm()},
+de=f.elements.desig,hint=document.createElement('div');hint.className='mu';hint.style.cssText='grid-column:1/-1;margin:-6px 0 4px';
+hint.innerHTML='Équipement absent de la liste ? Tapez simplement son nom : il sera ajouté automatiquement à la liste pour les prochaines fois. <button type="button" class="btn" id="rmd" style="display:none;padding:2px 8px;margin-left:6px">Retirer cette désignation de la liste</button>';
+de.closest('label').after(hint);
+function rm(){const b=$('#rmd');if(b)b.style.display=cu(f.elements.cat.value).some(x=>lw(x)===lw(de.value))?'':'none'}
+$('#rmd').onclick=()=>{const c=f.elements.cat.value;DB.meta.desig[c]=cu(c).filter(x=>lw(x)!==lw(de.value));save();ud()};
+de.addEventListener('input',rm);ud();f.elements.cat.addEventListener('change',ud)}
+ if(!id)f.elements.cat.onchange=()=>{if(!f.elements.num.dataset.t)f.elements.num.value=nextNum(f.elements.cat.value)};f.elements.num.oninput=()=>{f.elements.num.dataset.t=1}}
+function formD(eid){const ag=DB.personnel.filter(p=>p.actif).sort((a,b)=>nomP(a).localeCompare(nomP(b),'fr')),eq=DB.epi.filter(e=>dispo(e)>0).sort(byNum);
+ if(!ag.length||!eq.length)return dlg('Nouvelle dotation',`<p>${!ag.length?'Aucun agent actif : ajoutez un agent dans Personnel.':'Aucun équipement disponible (neuf ou en bon état, non attribué) : vérifiez l’Inventaire.'}</p><div class="ft"><button class="btn g" data-act="close">Fermer</button></div>`);
+ const first=E(eid)&&dispo(E(eid))>0?E(eid):eq[0];
+ form('Nouvelle dotation',fld('Agent','agent','','select',{req:1,opts:[['','— Choisir un agent —'],...ag.map(p=>[p.id,nomP(p)+(p.grade?' ('+p.grade+')':'')])]})+fld('Équipement','epi',first.id,'select',{req:1,opts:eq.map(e=>[e.id,e.num+' – '+e.desig+(e.taille?' – T. '+e.taille:'')+(e.lot?' ('+dispo(e)+' dispo.)':'')])})+fld('Date de remise','date',today(),'date',{req:1})+fld('Taille','taille',first.taille)+fld('État à la remise','etat',first.etat,'select',{opts:ETATS.filter(x=>x!=='Réformé')})+fld('Quantité remise (lot)','qte','1','number',{min:1})+'<p class="w" id="rest" style="margin:0;background:#eef1f6;padding:8px 10px;border-radius:5px"></p><p class="w" id="tw" style="margin:0;color:#9b1420;font-weight:600"></p>'+fld('Observations','obs','','area',{w:'w'}),o=>{
+ const e=E(o.epi),p=P(o.agent);if(!e||!p)return 'Choisissez un agent et un équipement.';
+ if(!e.lot&&out(e).length)return 'Cet équipement est déjà attribué à '+nomP(P(out(e)[0].agent))+'.';
+ const q=e.lot?parseInt(o.qte,10)||0:1;if(q<1||q>dispo(e))return 'Quantité impossible : '+dispo(e)+' disponible(s).';
+ DB.dotations.push({id:uid(),agent:p.id,epi:e.id,date:o.date,taille:o.taille,etat:o.etat,qte:q,obs:o.obs,retour:'',etatRetour:'',obsRetour:''});logJ('Remise',e,{agent:p.id,qte:q,date:o.date,detail:'Taille '+(o.taille||'—')+' – état : '+o.etat});save();const[sc,sa]=stock(e);NOTE=`Dotation enregistrée : ${e.num} – ${e.desig} remis à ${nomP(p)}. Reste disponible : ${sc} en « ${e.cat} », dont ${sa} du même article${e.taille?' (taille '+e.taille+')':''}.`});
+ const f=$('#fm'),rest=()=>{const e=E(f.elements.epi.value),q=e.lot?(parseInt(f.elements.qte.value,10)||1):1,[sc,sa]=stock(e);$('#rest').innerHTML=`Stock disponible « ${esc(e.cat)} » : <b>${sc}</b> → <b>${sc-q}</b> après cette attribution.<br>Même article (${esc(e.desig)}${e.taille?', taille '+esc(e.taille):''}) : <b>${sa}</b> → <b>${sa-q}</b>.`},sy=()=>{const e=E(f.elements.epi.value);f.elements.taille.value=e.taille||'';f.elements.etat.value=e.etat;f.elements.qte.disabled=!e.lot;f.elements.qte.closest('label').style.display=e.lot?'':'none';rest()};const tw=()=>{const pp=P(f.elements.agent.value),ee=E(f.elements.epi.value),kk=ee&&(/tee.?shirt/i.test(ee.desig)?'teeshirt':TCAT[ee.cat]),tt=pp&&pp.tailles&&kk&&pp.tailles[kk];$('#tw').textContent=tt&&ee.taille&&norm(tt)!==norm(ee.taille)?'Attention : taille de l’agent ('+TL[kk].toLowerCase()+') = '+tt+' ; équipement en taille '+ee.taille+'.':''};f.elements.epi.onchange=()=>{sy();tw()};f.elements.agent.onchange=tw;f.elements.qte.oninput=rest;sy();tw()}
+function formR(id){const d=DB.dotations.find(x=>x.id===id),e=E(d.epi),lt=!!(e&&e.lot&&(+d.qte||1)>1);
+ form('Restitution – '+(e?e.num:''),`<p class="w">${esc(nomP(P(d.agent)))} rend : ${esc(e?e.desig:'')} (remis le ${fd(d.date)}${lt?', quantité remise : '+d.qte:''}).${e&&!e.lot?' L’état de la fiche équipement sera mis à jour.':''}${lt?' Indiquez combien sont rendus et combien sont usés (les usés sont retirés du stock).':''}</p>`+fld('Date de restitution','retour',today(),'date',{req:1})+(lt?fld('Quantité rendue','qr',String(d.qte),'number',{min:1,req:1})+fld('Dont usés / hors service','qw','0','number',{min:0}):'')+fld('État au retour','etat','Bon état','select',{opts:ETATS.filter(x=>x!=='Réformé')})+fld('Observations','obs','','area',{w:'w'}),o=>{
+ if(o.retour<d.date)return 'La restitution ne peut pas précéder la remise.';
+ if(!lt){d.retour=o.retour;d.etatRetour=o.etat;d.obsRetour=o.obs;if(e&&!e.lot)e.etat=o.etat;logJ('Restitution',e,{agent:d.agent,qte:d.qte||1,date:o.retour,detail:'État au retour : '+o.etat+(o.obs?' – '+o.obs:'')});save();if(e){const[sc]=stock(e);NOTE=`Restitution enregistrée : ${e.num}. Disponibles en « ${e.cat} » : ${sc}${USABLE.includes(o.etat)||e.lot?'':' (cet équipement est hors service, non compté)'}.`}return}
+ const tot=+d.qte||1,r=parseInt(o.qr,10),w=parseInt(o.qw,10)||0;
+ if(!(r>=1&&r<=tot))return 'Quantité rendue impossible : entre 1 et '+tot+'.';
+ if(w<0||w>r)return 'Le nombre d’articles usés ne peut pas dépasser la quantité rendue ('+r+').';
+ const g=r-w,mk=(q,et,ob)=>({...d,id:uid(),qte:q,retour:o.retour,etatRetour:et,obsRetour:ob}),recs=[];
+ if(g>0)recs.push(mk(g,o.etat,o.obs));
+ if(w>0)recs.push(mk(w,'Détérioré',[w+' usé(s) – retiré(s) du stock',o.obs].filter(Boolean).join(' | ')));
+ if(r<tot){d.qte=tot-r;DB.dotations.push(...recs)}else{DB.dotations.splice(DB.dotations.indexOf(d),1,...recs)}
+ if(w>0){e.qte=Math.max(0,(+e.qte||0)-w);e.obs=[e.obs,fd(o.retour)+' : '+w+' article(s) usé(s) retiré(s) du stock'].filter(Boolean).join(' | ')}
+ if(g>0)logJ('Restitution',e,{agent:d.agent,qte:g,date:o.retour,detail:'État au retour : '+o.etat+(o.obs?' – '+o.obs:'')});if(w>0)logJ('Restitution',e,{agent:d.agent,qte:w,date:o.retour,detail:w+' article(s) usé(s) – retiré(s) du stock'});
+ save();const[sc]=stock(e);NOTE=`Restitution enregistrée : ${e.num} – ${r} rendu(s)${w?' dont '+w+' usé(s) retiré(s) du stock':''}${r<tot?' ; '+(tot-r)+' encore en cours chez l’agent':''}. Disponibles en « ${e.cat} » : ${sc}.`},'Enregistrer la restitution')}
+function fiche(t,id){const hd=[`<div class="ft np"><button class="btn g" data-act="print-d">Imprimer</button><button class="btn" data-act="close">Fermer</button></div>`];
+ if(t==='pers')ficheP(id)
+ else{const e=E(id);dlg('Fiche équipement – '+e.num,dl([['Numéro',esc(e.num)],['Catégorie',esc(e.cat)],['Désignation',esc(e.desig)],['Marque',esc(e.marque)],['Modèle',esc(e.modele)],['Taille',esc(e.taille)],['N° série',esc(e.serie)],['Quantité (lot)',e.lot?e.qte+' ('+dispo(e)+' disponible(s))':''],['État',eb(e.etat)],['Attribué à',esc(out(e).map(d=>nomP(P(d.agent))).join(', '))],['Emplacement',esc(e.empl)],['Date d’achat / réception',fd(e.achat)],['Fournisseur / bon de livraison',esc(e.fourn)],['Mise en service',fd(e.miseService)],['Fin de vie prévue',eolDate(e)?fd(eolDate(e))+' ('+e.vieAns+' ans)':''],['Prochain contrôle',ctrlDate(e)?fd(ctrlDate(e))+' (tous les '+e.ctrlMois+' mois)':''],['Dernier contrôle',fd(e.dernierCtrl)],['Réforme',esc((e.reformes||[]).map(r=>fd(r.date)+' – '+(e.lot?r.qte+' × ':'')+r.motif+(r.obs?' ('+r.obs+')':'')).join(' ; '))],['Observations',esc(e.obs)]])+'<h3>Historique des attributions</h3>'+tbl(C.dot.filter(c=>c[0]!=='Équipement'),DB.dotations.filter(d=>d.epi===id).sort(byDate))+'<h3>Entretien et réparations</h3>'+(DB.entretiens.some(x=>x.epi===id)?tbl(C.ent.filter(c=>c[0]!=='Équipement'),DB.entretiens.filter(x=>x.epi===id).sort((a,b)=>b.date.localeCompare(a.date))):'<p class="mu">Aucune intervention.</p>')+'<h3>Mouvements (journal)</h3>'+tbl(C.journal.filter(c=>c[0]!=='Équipement'),DB.journal.filter(j=>j.epi===id).sort(jd))+hd[0])}}
+function del(t,id){
+ if(t==='pers'){const p=P(id);if(DB.dotations.some(d=>d.agent===id))return alert('Suppression impossible : cet agent a un historique de dotations.\nPassez-le en « Inactif » (bouton Modifier) pour le conserver sans qu’il apparaisse dans les nouvelles dotations.');
+  if(confirm('Supprimer définitivement la fiche de '+nomP(p)+' ?')){DB.personnel=DB.personnel.filter(x=>x.id!==id);save()}}
+ else{const e=E(id);if(DB.dotations.some(d=>d.epi===id)||DB.entretiens.some(x=>x.epi===id))return alert('Suppression impossible : cet équipement a un historique (attributions ou entretien).\nPassez son état en « Indisponible » pour le retirer des attributions.');
+  if(confirm('Supprimer définitivement l’équipement '+e.num+' – '+e.desig+' ?')){DB.epi=DB.epi.filter(x=>x.id!==id);save()}}
+ render()}
+/* ---------- Exports, sauvegarde, démonstration ---------- */
+function dl_(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvOut(k,all){const rows=all?({pers:DB.personnel,inv:DB.epi,dot:DB.dotations})[k]:R[k](),c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ dl_(({pers:'personnel',inv:'inventaire-epi',dot:'dotations',stock:'stock',journal:'journal',pointage:'pointage-inventaire'})[k]+'-'+today()+'.csv','\ufeff'+[X[k].map(x=>c(x[0])),...rows.map(r=>X[k].map(x=>c(x[1](r))))].map(l=>l.join(';')).join('\r\n'),'text/csv;charset=utf-8')}
+function backup(){DB.meta.lastBackup=new Date().toISOString();DB.meta.changes=0;persist();dl_('sauvegarde-epi-ponerihouen-'+today()+'.json',JSON.stringify({app:'epi-cis-ponerihouen',version:1,data:DB},null,1),'application/json');render()}
+function portable(){DB.meta.embId=uid();DB.meta.lastBackup=new Date().toISOString();DB.meta.changes=0;persist();
+ const c=document.documentElement.cloneNode(true);c.querySelectorAll('datalist,#emb,#lock').forEach(x=>x.remove());c.querySelectorAll('dialog').forEach(x=>x.removeAttribute('open'));
+ ['#v','#dc'].forEach(q=>{const x=c.querySelector(q);if(x)x.innerHTML=''});
+ const sc=document.createElement('script');sc.id='emb';sc.type='application/json';sc.textContent=JSON.stringify({id:DB.meta.embId,date:new Date().toISOString(),data:DB}).replace(/</g,'\\u003c');
+ const ms=[...c.querySelectorAll('script')].find(x=>x.id!=='emb');ms.parentNode.insertBefore(sc,ms);
+ dl_('GestionEPI-CIS-Ponerihouen-PORTABLE-'+today()+'.html','<!DOCTYPE html>\n'+c.outerHTML,'text/html');
+ NOTE='Copie portable créée : copiez le fichier « GestionEPI-CIS-Ponerihouen-PORTABLE-'+today()+'.html » sur votre clé USB. Il contient le logiciel ET vos données du jour.';render()}
+function demo(){if(DB.personnel.length||DB.epi.length||DB.dotations.length)return alert('Des données existent déjà. Effacez-les d’abord si vous voulez charger la démonstration.');
+ ens();
+ const T=(v,p,pt,g)=>({veste:v,teeshirt:v,pantalon:p,pointure:pt,casque:'56-62',gants:g});
+ [['DUPONT','Léa','Caporal','SPV','Équipière',1,T('M','M','40','7')],['MARTIN','Paul','Sergent','SPV','Chef d’agrès',1,T('L','L','43','9')],['TEST','Karim','Sapeur','SPV','Conducteur',1,T('XL','XL','45','10')],['DEMO','Sophie','Adjudant','SPP','Adjointe au chef de centre',1,T('M','M','39','7')],['EXEMPLE','Marc','Sapeur','SPV','Équipier',0,T('L','L','42','9')],['FICTIF','Julie','Sapeur','SPV','Équipière',1,T('S','S','38','6')],['ESSAI','Thomas','Caporal-chef','SPV','Chef d’équipe',1,T('L','L','44','9')],['MODÈLE','Anna','Sapeur','SPV','Équipière (nouvelle recrue)',1,T('M','M','40','8')],['SIMULÉ','Éric','Sergent-chef','SPV','Chef de groupe',1,T('XL','XL','44','10')]]
+ .forEach(a=>DB.personnel.push({id:uid(),nom:a[0],prenom:a[1],grade:a[2],statut:a[3],fonction:a[4],actif:!!a[5],tailles:a[6],obs:'Donnée fictive'}));
+ const ep=(cat,desig,taille,etat,empl,x={})=>{const e={id:uid(),cat,num:nextNum(cat),desig,marque:'Marque démo',modele:'Modèle A',taille,serie:'',lot:false,qte:'',etat,empl,achat:'2025-03-10',fourn:'BL démo 2025-031',obs:'Donnée fictive',...x};DB.epi.push(e);return e};
+ const d=(a,e,date,x={})=>DB.dotations.push({id:uid(),agent:DB.personnel[a].id,epi:e.id,date,taille:e.taille,etat:'Bon état',qte:1,obs:'',retour:'',etatRetour:'',obsRetour:'',...x});
+ const cag=ep('Cagoules','Cagoule de protection thermique','Unique','Neuf','Armoire B',{lot:true,qte:30}),lamp=ep('Lampes','Lampe de casque','Unique','Neuf','Armoire B',{lot:true,qte:20}),hv=ep('Haute visibilité et intempéries','Gilet haute visibilité','Unique','Neuf','Armoire B',{lot:true,qte:15});
+ const dates=['2025-09-12','2025-10-03','2025-10-03','2026-01-15','2026-02-03','2026-02-03','2026-03-18','2026-06-02','2026-08-20'];
+ DB.personnel.forEach((p,i)=>{if(!p.actif)return;const t=p.tailles,dt=dates[i];
+  d(i,ep('Casques','Casque F1 avec visière','56-62','Bon état','Armoire A'),dt);
+  d(i,ep('Vestes de feu','Veste KERMEL TSI',t.veste,'Neuf','Vestiaire',{serie:'DEMO-V-'+String(i+1).padStart(3,'0')}),dt);
+  d(i,ep('Pantalons de feu','Pantalon KERMEL TSI avec poches',t.pantalon,'Bon état','Vestiaire'),dt);
+  if(i!==7)d(i,ep('Pantalons de feu','Pantalon KERMEL TSI avec poches',t.pantalon,'Bon état','Vestiaire'),dt);
+  d(i,ep('Bottes et chaussures','Bottes de protection incendie',t.pointure,'Bon état','Armoire C'),dt);
+  d(i,ep('Gants','Gants de protection incendie',t.gants,'Bon état','Armoire B'),dt);
+  if(i!==7)d(i,cag,dt,{qte:2});d(i,lamp,dt);d(i,hv,dt);
+  if(i%2===0){d(i,ep('Tenues de feu de forêt','Veste de protection FDF',t.veste,'Bon état','Vestiaire'),dt);d(i,ep('Tenues de feu de forêt','Pantalon de protection FDF',t.pantalon,'Bon état','Vestiaire'),dt)}});
+ /* Agent inactif : ancienne dotation entièrement restituée */
+ const ci=ep('Casques','Casque F1 avec visière','56-62','Bon état','Armoire A'),vi=ep('Vestes de feu','Veste KERMEL TSI','L','Bon état','Vestiaire'),pi=ep('Pantalons de feu','Pantalon KERMEL TSI avec poches','L','Bon état','Vestiaire');
+ d(4,ci,'2024-06-10',{retour:'2026-03-01',etatRetour:'Bon état',obsRetour:'Départ du centre'});d(4,vi,'2024-06-10',{retour:'2026-03-01',etatRetour:'Bon état',obsRetour:'Départ du centre'});d(4,pi,'2024-06-10',{retour:'2026-03-01',etatRetour:'Bon état',obsRetour:'Départ du centre'});
+ /* Pantalon usé : restitué puis réformé */
+ const pu=ep('Pantalons de feu','Pantalon KERMEL TSI avec poches','M','Réformé','Vestiaire',{reformes:[{date:'2026-09-05',qte:1,motif:'Usé / fin de vie',obs:'Déchirure aux genoux'}]});
+ d(0,pu,'2025-05-20',{retour:'2026-09-05',etatRetour:'Détérioré',obsRetour:'Usé – déchirure aux genoux'});
+ /* Stock disponible (réserve) */
+ ep('Casques','Casque F1 avec visière','56-62','Neuf','Armoire A');ep('Casques','Casque F1 avec visière','56-62','Neuf','Armoire A');
+ ['M','L','XL'].forEach(t=>ep('Vestes de feu','Veste KERMEL TSI',t,'Neuf','Vestiaire'));
+ ep('Pantalons de feu','Pantalon KERMEL TSI avec poches','L','Neuf','Vestiaire');ep('Pantalons de feu','Pantalon KERMEL TSI avec poches','L','Bon état','Vestiaire');ep('Pantalons de feu','Pantalon KERMEL TSI avec poches','L','À vérifier','Vestiaire',{obs:'Couture à contrôler'});ep('Pantalons de feu','Pantalon KERMEL TSI avec poches','M','Neuf','Vestiaire');
+ ['40','42','44'].forEach(t=>ep('Bottes et chaussures','Bottes de protection incendie',t,'Neuf','Armoire C'));ep('Bottes et chaussures','Bottes de protection incendie','41','Détérioré','Armoire C');
+ ep('Gants','Gants de protection incendie','9','Neuf','Armoire B');ep('Lunettes et protection du visage','Lunettes de protection','Unique','Neuf','Armoire B',{lot:true,qte:12});ep('Protection auditive','Protection auditive','Unique','Neuf','Armoire B',{lot:true,qte:6});
+ ep('Secours à personne (SAP)','Masques FFP2','Unique','Neuf','Local matériel',{lot:true,qte:50});ep('Hauteur et sauvetage','Harnais antichute','L','Bon état','Local matériel');ep('Tronçonnage','Pantalon anti-coupure','L','Neuf','Local matériel');ep('Lampes','Lampe frontale','Unique','Indisponible','Local matériel',{obs:'Pile à remplacer'});
+ const rel=n=>addM(today(),n);let ci2=0,vi2=0;DB.epi.forEach(e=>{if(e.cat==='Casques'&&!e.lot){e.miseService=ci2++%3===0?rel(-125):rel(-30);e.vieAns=10}if((e.cat==='Vestes de feu'||e.cat==='Pantalons de feu')&&!e.lot){e.ctrlMois=12;{const k=vi2++%3;e.dernierCtrl=k===0?rel(-14):k===1?rel(-3):ymd(new Date(Date.now()-350*864e5))};e.miseService=rel(-40)}});
+ DB.meta.seuils={'Pantalons de feu|Pantalon KERMEL TSI avec poches|L':4,'Casques|Casque F1 avec visière|56-62':2,'Bottes et chaussures|Bottes de protection incendie|42':2};
+ const ty={id:uid(),nom:'SPV incendie urbain',lignes:[{cat:'Casques',desig:'Casque F1',qte:1},{cat:'Vestes de feu',desig:'Veste KERMEL TSI',qte:1},{cat:'Pantalons de feu',desig:'Pantalon KERMEL TSI',qte:2},{cat:'Bottes et chaussures',desig:'Bottes de protection incendie',qte:1},{cat:'Gants',desig:'Gants de protection incendie',qte:1},{cat:'Cagoules',desig:'Cagoule de protection thermique',qte:2},{cat:'Lampes',desig:'Lampe de casque',qte:1}]};
+ DB.meta.types=[ty];DB.personnel.forEach(p=>{if(p.actif)p.profil=ty.id});
+ {const lf=DB.epi.find(e=>e.desig==='Lampe frontale'),ha=DB.epi.find(e=>e.desig==='Harnais antichute');DB.entretiens.push({id:uid(),epi:lf.id,type:'Réparation',date:rel(-3),lieu:'Atelier SDIS',prevu:rel(-1),retour:'',statut:'En cours',indispo:true,etatAvant:'Bon état',cout:'',obs:'Donnée fictive'});DB.entretiens.push({id:uid(),epi:ha.id,type:'Révision / contrôle fabricant',date:rel(-8),lieu:'Fabricant',prevu:rel(-7),retour:rel(-7),statut:'Terminé',indispo:false,etatAvant:'Bon état',cout:85,obs:'Donnée fictive'})}
+ DB.journal=undefined;ens();
+ DB.epi.filter(e=>e.reformes).forEach(e=>logJ('Réforme',e,{date:e.reformes[0].date,qte:1,detail:e.reformes[0].motif+' – '+e.reformes[0].obs}));
+ DB.epi.filter(e=>e.fourn).forEach(e=>DB.journal.push({id:uid(),date:'2025-03-10',ts:0,type:'Réception',epi:e.id,num:e.num,desig:e.desig,agent:'',ag:'',qte:e.lot?e.qte:1,detail:'Réception initiale (donnée fictive) – '+e.fourn}));
+ DB.meta.demo=true;save();render()}
+function wipe(){if(prompt('Cette action efface TOUTES les données de ce logiciel sur cet ordinateur'+(FH?' ET dans le fichier de données lié':'')+'.\nFaites d’abord une sauvegarde.\nPour confirmer, tapez EFFACER :')==='EFFACER'){DB=empty();persist();render()}}
+/* ---------- Événements ---------- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$('#q').value='';view=g.dataset.go;render();return}
+ const b=e.target.closest('[data-act]');if(!b)return;const{act,t,id,k}=b.dataset,m={close:shut,print:()=>window.print(),'print-d':()=>{document.body.classList.add('pd');window.print();document.body.classList.remove('pd')},bk:backup,demo,wipe,flink,fopen,fperm:async()=>{try{await fconnect(true)}catch(e){FS='err'}render()},
+ add:()=>({pers:formP,inv:formE,dot:formD,stock:formRec,journal:formNote,pointage:ptValidate,vie:()=>formCtrl(''),ent:formEnt})[view](),csv:()=>csvOut(k||view,!!k),view:()=>fiche(t,id),edit:()=>t==='pers'?formP(id):formE(id),del:()=>del(t,id),give:()=>formD(id),ret:()=>formR(id)};Object.assign(m,XA(id,t,k));if(m[act])m[act]()});
+document.addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;
+ if(f){const[k,p]=f.split('.');F[k][p]=e.target.value;fill();return}
+ if(e.target.id==='q'){if(e.target.value.trim().length>=2){if(view!=='find'){prev=view;view='find'}render()}else if(view==='find'){view=prev;render()}}});
+document.addEventListener('change',e=>{if(e.target.id!=='rf')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result),d=j.data;if(j.app!=='epi-cis-ponerihouen'||!d||!['personnel','epi','dotations'].every(k=>Array.isArray(d[k])))throw 0;
+ if(!confirm(`Remplacer TOUTES les données actuelles par cette sauvegarde (${d.personnel.length} agents, ${d.epi.length} équipements, ${d.dotations.length} dotations) ?`))return;
+ d.meta=d.meta||empty().meta;DB=d;persist();render();alert('Sauvegarde restaurée.')}catch(x){alert('Fichier non valide : ce n’est pas une sauvegarde de ce logiciel.')}};r.readAsText(f)});
+document.body.insertAdjacentHTML('beforeend','<datalist id="gr">'+GRADES.map(g=>`<option value="${g}">`).join('')+'</datalist>');
+if(needLock())showLock();idle();
+render();
+(async()=>{try{if(FSA){const h=await idb('get');if(h){FH=h;await fconnect(false)}}}catch(e){}render()})();
+</script><script id="centre-helper">
+/* Centre de secours : nom commun piloté par les paramètres du portail. */
+var CN=function(){return (typeof DB!=='undefined'&&DB.meta&&DB.meta.centre)||'CIS de Ponérihouen'};
+var CC=function(){return (typeof DB!=='undefined'&&DB.meta&&DB.meta.commune)||'Ponérihouen'};
+function _n(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+/* Profil de dotation d'un agent : règles du portail (motif grade/fonction, puis statut), sinon type dont le nom contient le statut. */
+function profilPour(p){var R=DB.meta.regles||{},T=DB.meta.types||[],ok=function(id){return T.some(function(t){return t.id===id})},txt=_n((p.grade||'')+' '+(p.fonction||'')),id='';
+ (R.motifs||[]).forEach(function(r){if(!id&&r.m&&txt.indexOf(_n(r.m))>=0&&ok(r.t))id=r.t});
+ if(!id&&R[p.statut]&&ok(R[p.statut]))id=R[p.statut];
+ if(!id){var f=T.filter(function(t){return _n(t.nom).indexOf(_n(p.statut))>=0});if(f.length===1)id=f[0].id}
+ return id}
+function applyCentre(){document.querySelectorAll('.cn').forEach(function(x){x.textContent=CN()});document.title='Gestion des EPI – '+CN()}
+window.addEventListener('load',function(){try{applyCentre()}catch(x){}});
+</script>
+<script id="cis-bridge">
+/* Pont portail : lecture / synchronisation du personnel. Inactif hors du portail. */
+(function(){
+ if(window.parent===window)return;
+ var APP='epi';var nk=function(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()};
+ var H={
+  snapshot:function(){return {personnel:DB.personnel.map(function(x){return {id:x.id,nom:x.nom,prenom:x.prenom,actif:x.actif}}),epi:DB.epi.map(function(x){return {etat:x.etat,lot:x.lot,qte:x.qte}}),dotations:DB.dotations.map(function(x){return {agent:x.agent,retour:x.retour}})}},
+  getCentre:function(){return {nom:CN(),court:CC()}},
+  setCentre:function(m){var c=m.c||{};DB.meta=DB.meta||{};DB.meta.centre=c.nom||DB.meta.centre;DB.meta.commune=c.commune||c.court||DB.meta.commune;save();applyCentre();return {ok:1}},
+  personnel:function(){return DB.personnel.map(function(x){return {nom:x.nom,prenom:x.prenom,grade:x.grade,statut:x.statut,actif:!!x.actif,profil:x.profil||'',nt:Object.keys(TL).filter(function(k){return (x.tailles||{})[k]}).length,nk:Object.keys(TL).length}})},
+  ping:function(){return {v:'2026-12-04e',ops:Object.keys(this)}},
+  dotationsTous:function(){var out={};DB.personnel.forEach(function(p){var t=(DB.meta.types||[]).find(function(x){return x.id===p.profil});
+    var dt=[];try{dt=t?dtCheck(p).map(function(l){return {desig:l.desig,cat:l.cat,qte:l.qte,have:l.have,miss:l.miss}}):[]}catch(x){}
+    out[nk(p.nom)+'|'+nk(p.prenom)]={profil:t?t.nom:'',tailles:p.tailles||{},dt:dt,items:DB.dotations.filter(function(d){return d.agent===p.id}).map(function(d){var q=E(d.epi)||{};return {cat:q.cat,desig:q.desig,marque:q.marque,taille:d.taille||q.taille,qte:d.qte,date:d.date,retour:d.retour,etat:d.etat}})}});return out},
+  dotationsAgent:function(m){var p=DB.personnel.find(function(x){return nk(x.nom)===nk(m.nom)&&nk(x.prenom)===nk(m.prenom)});if(!p)return {found:false};
+   var t=(DB.meta.types||[]).find(function(x){return x.id===p.profil});
+   return {found:true,profil:t?t.nom:'',tailles:p.tailles||{},items:DB.dotations.filter(function(d){return d.agent===p.id}).map(function(d){var q=E(d.epi)||{};return {cat:q.cat,desig:q.desig,marque:q.marque,taille:d.taille||q.taille,qte:d.qte,date:d.date,retour:d.retour,etat:d.etat}})}},
+  getProfils:function(){return {types:(DB.meta.types||[]).map(function(t){return {id:t.id,nom:t.nom}}),regles:DB.meta.regles||{}}},
+  setRegles:function(m){DB.meta.regles=m.regles||{};save();return {ok:1}},
+  applyProfils:function(){var n=0;DB.personnel.forEach(function(p){if(p.actif&&!p.profil){var id=profilPour(p);if(id){p.profil=id;n++}}});if(n){save();try{render()}catch(e){}}return {n:n}},
+  setPersonnel:function(m){var have={},n=0;DB.personnel.forEach(function(x){have[nk(x.nom)+'|'+nk(x.prenom)]=1});
+   (m.list||[]).forEach(function(p){var k=nk(p.nom)+'|'+nk(p.prenom);if(have[k])return;have[k]=1;
+    DB.personnel.push({id:uid(),nom:String(p.nom).toUpperCase(),prenom:p.prenom||'',grade:p.grade||'',statut:(p.statut==='SPP'?'SPP':'SPV'),fonction:'',actif:true,obs:'Ajouté depuis le portail',profil:profilPour({statut:p.statut==='SPP'?'SPP':'SPV',grade:p.grade,fonction:''}),tailles:Object.fromEntries(Object.keys(TL).map(function(k){return [k,'']}))});n++});
+   if(n){save();try{render()}catch(e){}}return {added:n}},
+  importAgents:function(m){return H.setPersonnel({list:m.agents})}
+ };
+ window.addEventListener('message',function(e){
+  var m=e.data;if(!m||m.cisBridge!==1||e.source!==window.parent||!m.reqId)return;
+  var out;try{out=H[m.op]?H[m.op](m):{error:'op inconnue'}}catch(err){out={error:String(err&&err.message||err)}}
+  window.parent.postMessage({cisBridge:1,reqId:m.reqId,app:APP,op:m.op,data:out},'*');
+ });
+ window.parent.postMessage({cisBridge:1,app:APP,op:'ready'},'*');
+})();
+</script>
+</body></html>
